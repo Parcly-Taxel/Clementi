@@ -113,10 +113,8 @@ lemma exists_skolemAverage (x y : Fin (n + n)) : ∃ z, skolemAverage x z = y :=
 lemma skolemAverage_addNat_addNat_succ [NeZero n] {x : Fin n} :
     skolemAverage (x.addNat n) (x.addNat n + 1) = x.addNat n := by
   ext
-  simp_rw [skolemAverage_val, Fin.val_add, Fin.val_addNat, Fin.val_one', Nat.add_mod_mod,
-    show x + n + (x + n + 1) = 2 * x + 1 + (n + n) by lia, Nat.add_mod_right,
-    Nat.mod_eq_of_lt (show 2 * x + 1 < n + n by lia), Nat.mul_add_mod_self_left]
-  lia
+  simp [Fin.val_add, show x + n + (x + n + 1) = 2 * x + 1 + (n + n) by lia, Nat.mul_add_div,
+    Nat.mod_eq_of_lt (show 2 * x + 1 < n + n by lia)]
 
 lemma skolemAverage_castAdd_castAdd {x : Fin n} :
     skolemAverage (x.castAdd n) (x.castAdd n) = x.castAdd n := by
