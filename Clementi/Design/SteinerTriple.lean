@@ -11,7 +11,7 @@ public import Clementi.Design.Defs
 # Skolem's construction of Steiner triple systems
 
 Thoralf Skolem, "Some Remarks on the Triple Systems of Steiner",
-_Mathematica Scandinavica_, vol. 6, pp. 273–280, December 1958.
+_Mathematica Scandinavica_ **6**, pp. 273–280, December 1958.
 doi:[10.7146/math.scand.a-10551](https://doi.org/10.7146/math.scand.a-10551)
 -/
 
