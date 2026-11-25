@@ -92,6 +92,19 @@ def skolemAverage (x y : Fin (n + n)) : Fin (n + n) where
 lemma skolemAverage_comm {x y : Fin (n + n)} : skolemAverage x y = skolemAverage y x := by
   ext; simp [add_comm]
 
+lemma exists_skolemAverage (x y : Fin (n + n)) : ∃ z, skolemAverage x z = y := by
+  obtain rfl | _ := eq_zero_or_neZero n; · exact x.elim0
+  cases y using Fin.addCases with
+  | left y =>
+    refine ⟨y.castAdd n + y.castAdd n - x, ?_⟩
+    ext
+    simp [Fin.val_add, ← two_mul, Nat.mod_eq_of_lt (show 2 * y.val < 2 * n by lia)]
+  | right y =>
+    refine ⟨y.castAdd n + y.castAdd n + 1 - x, ?_⟩
+    ext
+    simp [Fin.val_add, ← two_mul, Nat.mod_eq_of_lt (show 2 * y.val + 1 < 2 * n by lia)]
+    lia
+
 @[simp]
 lemma skolemAverage_addNat_addNat_succ [NeZero n] {x : Fin n} :
     skolemAverage (x.addNat n) (x.addNat n + 1) = x.addNat n := by
@@ -100,6 +113,16 @@ lemma skolemAverage_addNat_addNat_succ [NeZero n] {x : Fin n} :
     show x + n + (x + n + 1) = 2 * x + 1 + (n + n) by lia, Nat.add_mod_right,
     Nat.mod_eq_of_lt (show 2 * x + 1 < n + n by lia), Nat.mul_add_mod_self_left]
   lia
+
+lemma skolemAverage_castAdd_castAdd {x : Fin n} :
+    skolemAverage (x.castAdd n) (x.castAdd n) = x.castAdd n := by
+  ext
+  simp [Fin.val_add, ← two_mul, Nat.mod_eq_of_lt (show 2 * x.val < 2 * n by lia)]
+
+lemma skolemAverage_natAdd_natAdd {x : Fin n} :
+    skolemAverage (x.natAdd n) (x.natAdd n) = x.castAdd n := by
+  ext
+  simp [Fin.val_add, ← two_mul, mul_add, Nat.mod_eq_of_lt (show 2 * x.val < 2 * n by lia)]
 
 /-- A Steiner triple system on `6 * n + 1` points. -/
 @[simps]
@@ -132,9 +155,13 @@ lemma isSteiner_skolemSTS1_aux {i j : Fin 3} {x y : Fin (n + n)} (h : (i, x) ≠
       obtain l | l := hn.lt_or_gt <;>
       exact ⟨.inr (.inr (i, _, _)), by simpa using l, by simp [skolemAverage_comm]⟩
   -- Oblique pairs
-  cases y using Fin.addCases with
-  | left z => sorry
-  | right z => sorry
+  obtain ⟨z, rfl⟩ := exists_skolemAverage x y
+  obtain rfl | hn := eq_or_ne x z
+  · cases x using Fin.addCases with
+    | left x => exact (nxy skolemAverage_castAdd_castAdd.symm).elim
+    | right x => exact skolemAverage_natAdd_natAdd ▸ ⟨.inr (.inl (i, x)), by simp, by simp⟩
+  obtain l | l := hn.lt_or_gt <;>
+  exact ⟨.inr (.inr (i, _, _)), by simpa using l, by simp [skolemAverage_comm]⟩
 
 theorem isSteiner_skolemSTS1 : (skolemSTS1 n).IsSteiner 2 3 (6 * n + 1) := by
   apply IncidenceSystem.IsSteiner.of_blockSet_ncard (by lia) (by simp; lia)
