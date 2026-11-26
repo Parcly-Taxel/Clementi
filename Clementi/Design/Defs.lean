@@ -16,7 +16,7 @@ import Mathlib.Data.Set.Finite.Lattice
 From https://github.com/leanprover-community/mathlib4/pull/41802 and https://github.com/leanprover-community/mathlib4/pull/46273.
 -/
 
-@[expose] public section
+public section
 
 namespace Set
 

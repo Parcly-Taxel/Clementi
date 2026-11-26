@@ -16,7 +16,7 @@ _Mathematica Scandinavica_ **6**, pp. 273–280, December 1958.
 doi:[10.7146/math.scand.a-10551](https://doi.org/10.7146/math.scand.a-10551)
 -/
 
-@[expose] public section
+public section
 
 namespace IncidenceSystem
 
@@ -34,7 +34,7 @@ lemma mod_eq_of_isSteiner_two_three {α β : Type*} {d : IncidenceSystem α β}
   lia [Nat.choose_two_right]
 
 /-- A Steiner triple system on `6 * n + 3` points. -/
-@[simps]
+@[expose, simps]
 def skolemSTS3 (n : ℕ) : IncidenceSystem (Fin 3 × Fin (2 * n + 1))
     (Fin (2 * n + 1) ⊕ Fin 3 × Fin (2 * n + 1) × Fin (2 * n + 1)) where
   carrier := Set.univ
@@ -81,7 +81,7 @@ theorem isSteiner_skolemSTS3 : (skolemSTS3 n).IsSteiner 2 3 (6 * n + 3) := by
     lia [Nat.choose_two_right]
 
 /-- A Steiner triple system on `6 * n + 1` points. -/
-@[simps]
+@[expose, simps]
 def skolemSTS1 (n : ℕ) : IncidenceSystem (Option (Fin 3 × Fin (n + n)))
     (Fin n ⊕ Fin 3 × Fin n ⊕ Fin 3 × Fin (n + n) × Fin (n + n)) where
   carrier := Set.univ
