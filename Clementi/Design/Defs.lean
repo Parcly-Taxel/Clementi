@@ -14,6 +14,10 @@ import Mathlib.Data.Set.Finite.Lattice
 # Extra lemmas on combinatorial designs
 
 From https://github.com/leanprover-community/mathlib4/pull/41802 and https://github.com/leanprover-community/mathlib4/pull/46273.
+
+## LLM usage
+
+Codex was used to prove `IsDesign.param_eq` and `IsSteiner.of_blockSet_ncard`.
 -/
 
 public section

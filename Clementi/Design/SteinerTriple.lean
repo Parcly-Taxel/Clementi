@@ -14,6 +14,11 @@ public import Clementi.Design.Defs
 Thoralf Skolem, "Some Remarks on the Triple Systems of Steiner",
 _Mathematica Scandinavica_ **6**, pp. 273–280, December 1958.
 doi:[10.7146/math.scand.a-10551](https://doi.org/10.7146/math.scand.a-10551)
+
+## LLM usage
+
+Codex was used to prove parts of the existence hypotheses to `IsSteiner.of_blockSet_ncard` in
+`isSteiner_skolemSTS{3,1}`, as well as the cardinality hypothesis in `isSteiner_skolemSTS3`.
 -/
 
 public section
@@ -44,7 +49,7 @@ def skolemSTS3 (n : ℕ) : IncidenceSystem (Fin 3 × Fin (2 * n + 1))
   | .inr (r, x, y) => {(r, x), (r, y), (r + 1, .ofNat _ (n + 1) * (x + y))}
 
 theorem isSteiner_skolemSTS3 : (skolemSTS3 n).IsSteiner 2 3 (6 * n + 3) := by
-  apply IncidenceSystem.IsSteiner.of_blockSet_ncard (by lia) (by simp; lia)
+  apply IsSteiner.of_blockSet_ncard (by lia) (by simp; lia)
   · constructor; intro _ m
     obtain ⟨x, rfl⟩ | ⟨⟨r, x, y⟩, h : x < y, rfl⟩ := m
     · rw [block_skolemSTS3, Set.ncard_range_of_injective (Prod.mk_left_injective x),
@@ -120,7 +125,7 @@ lemma isSteiner_skolemSTS1_aux {i j : Fin 3} {x y : Fin (n + n)} (h : (i, x) ≠
   exact ⟨.inr (.inr (i, _, _)), by simpa using l, by simp [skolemAverage_comm]⟩
 
 theorem isSteiner_skolemSTS1 : (skolemSTS1 n).IsSteiner 2 3 (6 * n + 1) := by
-  apply IncidenceSystem.IsSteiner.of_blockSet_ncard (by lia) (by simp; lia)
+  apply IsSteiner.of_blockSet_ncard (by lia) (by simp; lia)
   · constructor; intro _ m
     obtain ⟨x, rfl⟩ | ⟨_, ⟨⟨i, x⟩, rfl⟩, rfl⟩ | ⟨_, ⟨⟨i, x, y⟩, h : x < y, rfl⟩, rfl⟩ := m
     · rw [block_skolemSTS1, Set.ncard_range_of_injective, Nat.card_fin]
