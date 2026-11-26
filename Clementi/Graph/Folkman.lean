@@ -5,6 +5,7 @@ Authors: Jeremy Tan
 -/
 module
 
+public import Clementi.Common.Fin
 public import Clementi.Graph.Transitive
 
 /-!
@@ -29,7 +30,7 @@ doi:[10.1016/S0021-9800(67)80069-3](https://doi.org/10.1016/S0021-9800(67)80069-
 * `SimpleGraph.not_isVertexTransitive_folkmanGraph`: the generalized Folkman graph is
   **not** vertex-transitive.
 * `SimpleGraph.isEdgeTransitive_folkmanGraph`: the generalized Folkman graph is edge-transitive.
-* `SimpleGraph.theFolkmanGraph`: the 20-vertex Folkman graph.
+* `SimpleGraph.folkmanGraph20`: the 20-vertex Folkman graph.
 -/
 
 public section
@@ -148,18 +149,6 @@ theorem not_isVertexTransitive_folkmanGraph [r.AtLeastTwo] :
       Sum.inr.injEq, Prod.mk.injEq, ← and_or_left, existsAndEq, true_and] at nb
     exact nb
   grind [Set.pair_eq_pair_iff]
-
-lemma _root_.Fin.add_one_eq_zero_iff {i : Fin r} (_ : NeZero r := i.neZero) :
-    i + 1 = 0 ↔ i.val + 1 = r := by
-  rw [← Fin.val_inj, Fin.val_zero, Fin.val_add]
-  obtain h | h : i.val + 1 < r ∨ i.val + 1 = r := by lia
-  · simp [Nat.mod_eq_of_lt h, h.ne]
-  · simp [h]
-
-lemma _root_.Fin.add_one_ne_zero_iff {i : Fin r} (_ : NeZero r := i.neZero) :
-    i + 1 ≠ 0 ↔ i.val + 1 < r := by
-  rw [← not_iff_not, not_ne_iff, Fin.add_one_eq_zero_iff]
-  lia
 
 /-- The automorphism `ρ` in [folkman] when `(r • T) a = a`. -/
 def folkmanRhoPlus [NeZero r] (rT : (r • T) a = a) :
@@ -321,8 +310,8 @@ theorem isEdgeTransitive_folkmanGraph [NeZero r] : (folkmanGraph T a r).IsEdgeTr
 
 /-! ### "The" Folkman graph -/
 
-/-- The `AddEquiv` on `Fin 5` used to define `theFolkmanGraph`. -/
-def theFolkmanGraphAddEquiv : Fin 5 ≃+ Fin 5 where
+/-- The `AddEquiv` on `Fin 5` used to define `folkmanGraph20`. -/
+def folkmanGraph20AddEquiv : Fin 5 ≃+ Fin 5 where
   toFun := (2 * ·)
   invFun := (3 * ·)
   left_inv _ := by decide +revert
@@ -330,16 +319,16 @@ def theFolkmanGraphAddEquiv : Fin 5 ≃+ Fin 5 where
   map_add' _ _ := by rw [mul_add]
 
 /-- "The" Folkman graph on 20 vertices, the smallest semi-symmetric graph. -/
-abbrev theFolkmanGraph : SimpleGraph (Fin 2 × Fin 5 ⊕ Fin 2 × Fin 5) :=
-  folkmanGraph theFolkmanGraphAddEquiv 2 2
+abbrev folkmanGraph20 : SimpleGraph (Fin 2 × Fin 5 ⊕ Fin 2 × Fin 5) :=
+  folkmanGraph folkmanGraph20AddEquiv 2 2
 
-theorem isRegularOfDegree_theFolkmanGraph : theFolkmanGraph.IsRegularOfDegree 4 :=
+theorem isRegularOfDegree_folkmanGraph20 : folkmanGraph20.IsRegularOfDegree 4 :=
   isRegularOfDegree_folkmanGraph (by decide)
 
-theorem isEdgeTransitive_theFolkmanGraph : theFolkmanGraph.IsEdgeTransitive :=
+theorem isEdgeTransitive_folkmanGraph20 : folkmanGraph20.IsEdgeTransitive :=
   isEdgeTransitive_folkmanGraph (by decide)
 
-theorem not_isVertexTransitive_theFolkmanGraph : ¬theFolkmanGraph.IsVertexTransitive :=
+theorem not_isVertexTransitive_folkmanGraph20 : ¬folkmanGraph20.IsVertexTransitive :=
   not_isVertexTransitive_folkmanGraph (by decide) (by decide)
 
 end SimpleGraph

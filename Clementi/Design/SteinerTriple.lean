@@ -5,6 +5,7 @@ Authors: Jeremy Tan
 -/
 module
 
+public import Clementi.Common.Fin
 public import Clementi.Design.Defs
 
 /-!
@@ -17,7 +18,13 @@ doi:[10.7146/math.scand.a-10551](https://doi.org/10.7146/math.scand.a-10551)
 
 @[expose] public section
 
-lemma mod_eq_of_isSteiner_two_three {α β : Type*} {d : IncidenceSystem α β} {n : ℕ}
+namespace IncidenceSystem
+
+open Fin
+
+variable {n : ℕ}
+
+lemma mod_eq_of_isSteiner_two_three {α β : Type*} {d : IncidenceSystem α β}
     (hn : n ≠ 0) (hd : d.IsSteiner 2 3 n) : n % 6 = 1 ∨ n % 6 = 3 := by
   have d₁ : 2 ∣ n - 1 := by simpa using hd.param_dvd (by lia) 1
   suffices n % 3 ≠ 2 by lia
@@ -25,8 +32,6 @@ lemma mod_eq_of_isSteiner_two_three {α β : Type*} {d : IncidenceSystem α β} 
   contrapose d₀
   obtain ⟨k, rfl⟩ : ∃ k, n = 3 * k + 2 := by simpa [Nat.mod_eq_iff] using d₀
   lia [Nat.choose_two_right]
-
-variable {n : ℕ}
 
 /-- A Steiner triple system on `6 * n + 3` points. -/
 @[simps]
@@ -37,18 +42,6 @@ def skolemSTS3 (n : ℕ) : IncidenceSystem (Fin 3 × Fin (2 * n + 1))
   block
   | .inl i => Set.range (·, i)
   | .inr (r, x, y) => {(r, x), (r, y), (r + 1, .ofNat _ (n + 1) * (x + y))}
-
-/-- Multiplication by two is injective in `Fin n` with **odd** `n`. -/
-lemma Fin.add_self_inj_of_odd {x y : Fin (2 * n + 1)} (h : x + x = y + y) : x = y := by
-  simp only [← val_inj, val_add, ← two_mul] at h
-  apply_fun ((n + 1) * · % (2 * n + 1)) at h
-  simp only [Nat.mul_mod_mod, show ∀ k, (n + 1) * (2 * k) = (2 * n + 1) * k + k by lia,
-    Nat.mul_add_mod_self_left, Nat.mod_eq_of_lt x.isLt, Nat.mod_eq_of_lt y.isLt] at h
-  lia
-
-lemma Fin.eq_ofNat_mul_add_self {x : Fin (2 * n + 1)} : x = .ofNat _ (n + 1) * (x + x) := by
-  simp [← val_inj, val_mul, val_add, show ∀ k, (n + 1) * (k + k) = (2 * n + 1) * k + k by lia,
-    Nat.mod_eq_of_lt x.isLt]
 
 theorem isSteiner_skolemSTS3 : (skolemSTS3 n).IsSteiner 2 3 (6 * n + 3) := by
   apply IncidenceSystem.IsSteiner.of_blockSet_ncard (by lia) (by simp; lia)
@@ -72,11 +65,11 @@ theorem isSteiner_skolemSTS3 : (skolemSTS3 n).IsSteiner 2 3 (6 * n + 3) := by
       replace hn : x ≠ y + y - x := by
         contrapose hxy
         rw [eq_sub_iff_add_eq] at hxy
-        exact Fin.add_self_inj_of_odd hxy
+        exact add_self_inj_of_odd hxy
       obtain h | h := hn.lt_or_gt
-      · exact ⟨.inr (i, x, y + y - x), by simp [h], by simpa using Fin.eq_ofNat_mul_add_self⟩
+      · exact ⟨.inr (i, x, y + y - x), by simp [h], by simpa using eq_ofNat_mul_add_self⟩
       · exact ⟨.inr (i, y + y - x, x), by simp [h],
-          by simpa [Set.subset_insert_iff, hn.symm] using Fin.eq_ofNat_mul_add_self⟩
+          by simpa [Set.subset_insert_iff, hn.symm] using eq_ofNat_mul_add_self⟩
   · have e₁ : {t : Fin 3 × Fin (2 * n + 1) × Fin (2 * n + 1) | t.2.1 < t.2.2} =
         .univ ×ˢ {p | p.1 < p.2} := by ext; simp
     have e₂ : {p : Fin (2 * n + 1) × Fin (2 * n + 1) | p.1 < p.2}.ncard =
@@ -86,45 +79,6 @@ theorem isSteiner_skolemSTS3 : (skolemSTS3 n).IsSteiner 2 3 (6 * n + 3) := by
       Set.ncard_image_of_injective _ Sum.inr_injective, e₁, Set.ncard_prod, e₂, Set.ncard_univ,
       Set.ncard_range_of_injective Sum.inl_injective, Nat.card_fin, Nat.card_fin]
     lia [Nat.choose_two_right]
-
-/-- The "averaging" function used in `skolemSTS1`. -/
-@[simps]
-def skolemAverage (x y : Fin (n + n)) : Fin (n + n) where
-  val := (x + y).val / 2 + (x + y).val % 2 * n
-  isLt := by (obtain h | h : (x + y).val % 2 = 0 ∨ (x + y).val % 2 = 1 := by lia) <;> lia
-
-lemma skolemAverage_comm {x y : Fin (n + n)} : skolemAverage x y = skolemAverage y x := by
-  ext; simp [add_comm]
-
-lemma exists_skolemAverage (x y : Fin (n + n)) : ∃ z, skolemAverage x z = y := by
-  obtain rfl | _ := eq_zero_or_neZero n; · exact x.elim0
-  cases y using Fin.addCases with
-  | left y =>
-    refine ⟨y.castAdd n + y.castAdd n - x, ?_⟩
-    ext
-    simp [Fin.val_add, ← two_mul, Nat.mod_eq_of_lt (show 2 * y.val < 2 * n by lia)]
-  | right y =>
-    refine ⟨y.castAdd n + y.castAdd n + 1 - x, ?_⟩
-    ext
-    simp [Fin.val_add, ← two_mul, Nat.mod_eq_of_lt (show 2 * y.val + 1 < 2 * n by lia)]
-    lia
-
-@[simp]
-lemma skolemAverage_addNat_addNat_succ [NeZero n] {x : Fin n} :
-    skolemAverage (x.addNat n) (x.addNat n + 1) = x.addNat n := by
-  ext
-  simp [Fin.val_add, show x + n + (x + n + 1) = 2 * x + 1 + (n + n) by lia, Nat.mul_add_div,
-    Nat.mod_eq_of_lt (show 2 * x + 1 < n + n by lia)]
-
-lemma skolemAverage_castAdd_castAdd {x : Fin n} :
-    skolemAverage (x.castAdd n) (x.castAdd n) = x.castAdd n := by
-  ext
-  simp [Fin.val_add, ← two_mul, Nat.mod_eq_of_lt (show 2 * x.val < 2 * n by lia)]
-
-lemma skolemAverage_natAdd_natAdd {x : Fin n} :
-    skolemAverage (x.natAdd n) (x.natAdd n) = x.castAdd n := by
-  ext
-  simp [Fin.val_add, ← two_mul, mul_add, Nat.mod_eq_of_lt (show 2 * x.val < 2 * n by lia)]
 
 /-- A Steiner triple system on `6 * n + 1` points. -/
 @[simps]
@@ -148,18 +102,18 @@ lemma isSteiner_skolemSTS1_aux {i j : Fin 3} {x y : Fin (n + n)} (h : (i, x) ≠
     exact ⟨.inr (.inr (i, x, y)), by simp [hxy], by simp [Set.pair_subset_iff]⟩
   obtain rfl | nxy := eq_or_ne x y
   · -- Vertical pairs
-    cases x using Fin.addCases with
+    cases x using addCases with
     | left x => exact ⟨.inl x, by simp, by simp [Set.pair_subset_iff]⟩
     | right x =>
       have hn : x.natAdd n ≠ x.natAdd n + 1 := by
-        rw [left_ne_add, ← Fin.val_ne_zero_iff, Fin.val_one', Ne, Nat.one_mod_eq_zero_iff]
+        rw [left_ne_add, ← val_ne_zero_iff, val_one', Ne, Nat.one_mod_eq_zero_iff]
         lia
       obtain l | l := hn.lt_or_gt <;>
       exact ⟨.inr (.inr (i, _, _)), by simpa using l, by simp [skolemAverage_comm]⟩
   -- Oblique pairs
   obtain ⟨z, rfl⟩ := exists_skolemAverage x y
   obtain rfl | hn := eq_or_ne x z
-  · cases x using Fin.addCases with
+  · cases x using addCases with
     | left x => exact (nxy skolemAverage_castAdd_castAdd.symm).elim
     | right x => exact skolemAverage_natAdd_natAdd ▸ ⟨.inr (.inl (i, x)), by simp, by simp⟩
   obtain l | l := hn.lt_or_gt <;>
@@ -185,7 +139,7 @@ theorem isSteiner_skolemSTS1 : (skolemSTS1 n).IsSteiner 2 3 (6 * n + 1) := by
     obtain ⟨⟨j, y⟩, rfl⟩ := so₂
     obtain rfl | ⟨i, x⟩ := o₁
     · -- Pairs with the exceptional element
-      cases y using Fin.addCases with
+      cases y using addCases with
       | left y => exact ⟨.inr (.inl (j - 1, y)), by simp, by simp⟩
       | right y => exact ⟨.inr (.inl (j, y)), by simp, by simp⟩
     exact isSteiner_skolemSTS1_aux (by simpa using hn)
@@ -199,3 +153,5 @@ theorem isSteiner_skolemSTS1 : (skolemSTS1 n).IsSteiner 2 3 (6 * n + 1) := by
     match n with
     | 0 => simp
     | n + 1 => lia [Nat.choose_two_right]
+
+end IncidenceSystem
