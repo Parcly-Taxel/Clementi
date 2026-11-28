@@ -5,7 +5,7 @@ Authors: Jeremy Tan
 -/
 module
 
-public import Clementi.Graph.Transitive
+public import Clementi.Graph.Transitive.Defs
 
 /-!
 # The Holt graph

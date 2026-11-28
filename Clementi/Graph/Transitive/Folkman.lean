@@ -6,7 +6,7 @@ Authors: Jeremy Tan
 module
 
 public import Clementi.Common.Fin
-public import Clementi.Graph.Transitive
+public import Clementi.Graph.Transitive.Defs
 
 /-!
 # Folkman's semi-symmetric graphs
