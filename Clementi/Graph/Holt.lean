@@ -5,7 +5,6 @@ Authors: Jeremy Tan
 -/
 module
 
-public import Clementi.Common.Fin
 public import Clementi.Graph.Transitive
 
 /-!
