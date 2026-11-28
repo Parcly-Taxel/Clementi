@@ -14,6 +14,11 @@ public import Clementi.Graph.Transitive
 Derek F. Holt, "A graph which is edge transitive but not arc transitive",
 _Journal of Graph Theory_ **5** (2), pp. 201–204, 1981.
 doi:[10.1002/jgt.3190050210](https://doi.org/10.1002/jgt.3190050210)
+
+## LLM usage
+
+Codex found a somewhat shorter proof of `not_isSymmetric_holtGraph` than Holt's,
+which was then hand-optimised.
 -/
 
 public section
@@ -99,5 +104,36 @@ theorem isEdgeTransitive_holtGraph : holtGraph.IsEdgeTransitive := by
   · exact ⟨holtVertexIso 2 1, by simp⟩
   · exact ⟨(holtVertexIso 2 1).trans holtReflectIso, by
       simp [show (-2 : Fin 9) = 7 ∧ (-8 : Fin 9) + -1 = 0 by lia]⟩
+
+private abbrev HoltCN0 (v : Fin 9 × Fin 3) : Prop :=
+  ∃ w, holtGraph.Adj (0, 0) w ∧ holtGraph.Adj w v
+
+/-- Consider the predicate on `v` stating that there exist two vertices `a, b` such that
+
+* `v -- a -- b`
+* `b` has a common neighbour with `(0, 0)`
+* `a` is the only neighbour of `b` having a common neighbour with `(0, 0)`
+
+This predicate is preserved by automorphisms fixing `(0, 0)`, but `(2, 1)` satisfies it
+and `(1, 2)` does not. There is thus no automorphism sending `(0, 0) -> (2, 1)` to
+`(0, 0) -> (1, 2)`, and the Holt graph is not symmetric. -/
+theorem not_isSymmetric_holtGraph : ¬holtGraph.IsSymmetric := fun sym ↦ by
+  obtain ⟨f, hf⟩ := sym.exists_iso ⟨((0, 0), (2, 1)), by decide⟩ ⟨((0, 0), (1, 2)), by decide⟩
+  rw [Hom.mapDart_eq_iff] at hf
+  obtain ⟨f0 : f (0, 0) = (0, 0), f1 : f (2, 1) = (1, 2)⟩ := hf
+  have cf (v) : HoltCN0 (f v) ↔ HoltCN0 v := by
+    rw [HoltCN0, f.surjective.exists, ← f0]
+    simp [f.map_adj_iff]
+  have key : ¬∃ a b, holtGraph.Adj (1, 2) a ∧ holtGraph.Adj a b ∧ HoltCN0 b ∧
+      ∀ c, HoltCN0 c → holtGraph.Adj b c → c = a := by decide +kernel
+  refine key ⟨f (7, 0), f (2, 2), ?_, ?_, ?_, fun c cc ac ↦ ?_⟩
+  · rw [← f1, f.map_adj_iff]; decide
+  · rw [f.map_adj_iff]; decide
+  · rw [cf]; decide
+  · obtain ⟨c, rfl⟩ := f.surjective c
+    rw [cf] at cc
+    rw [f.map_adj_iff] at ac
+    rw [f.apply_eq_iff_eq]
+    decide +revert +kernel
 
 end SimpleGraph
