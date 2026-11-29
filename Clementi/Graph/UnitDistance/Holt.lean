@@ -9,6 +9,9 @@ public import Clementi.Graph.Transitive.Holt
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Combinatorics.SimpleGraph.UnitDistance.Basic
 
+meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Sqrt
+import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Tactic
+
 /-!
 # The Holt graph is a unit-distance graph
 
@@ -38,15 +41,29 @@ abbrev c : ℝ := 3 ^ (3⁻¹ : ℝ)
   rw [← rpow_natCast, ← rpow_mul (by positivity)]
   simp
 
-/-
+/-- A closed-form expression that gives the squared x-coordinates of the embedding's points
+on the x-axis when `t = 2 cos({2,4,8}π / 9)`. -/
+def f (t : ℝ) : ℝ := ((1 - c⁻¹) * t ^ 2 + (c - 2 * c⁻¹) * t + (2 * c⁻¹ - 1)) / 3
+
+/-- Rotate points in `E2` by `θ` about the origin. -/
+def rotate2D (θ : ℝ) : E2 →ₗ[ℝ] E2 := !![cos θ, -sin θ; sin θ, cos θ].toEuclideanLin
+
+/-- The base function of the Holt graph's unit-distance embedding. -/
+def udMap : Fin 9 × Fin 3 → E2
+  | (a, b) => rotate2D (2 * π / 9 * (a * 4 ^ b.val : Fin 9))
+    !₂[![1, -1, -1] b * √(f (2 * cos (![8, 4, 2] b * π / 9))), 0]
+
+/-! ### `udMap` is injective
+
 TODO: when `dyadic_interval` can handle
 * division (https://github.com/leanprover-community/mathlib4/pull/46311)
 * rpow (https://github.com/leanprover-community/mathlib4/pull/45432)
 * cosine (https://github.com/leanprover-community/mathlib4/pull/46628)
-use it more
--/
+use it more. -/
 
-lemma c_mem_Ioo : c ∈ Set.Ioo 1.44224957 1.4422495705 := by
+section Injective
+
+lemma c_mem_Ioo : c ∈ Set.Ioo 1.44224957 1.44224958 := by
   rw [Set.mem_Ioo]
   conv_lhs => rw [← (show Odd 3 by lia).pow_lt_pow, c_equation]
   conv_rhs => rw [← (show Odd 3 by lia).pow_lt_pow, c_equation]
@@ -111,17 +128,31 @@ lemma two_mul_cos8p9_mem_Ioo : 2 * cos (8 * π / 9) ∈ Set.Ioo (-1.87938525) (-
     exact Set.notMem_Ioo_of_ge (by linarith [two_mul_cos4p9_mem_Ioo.1])
   exact (ht.resolve_left n₁).resolve_left n₂
 
-/-- A closed-form expression that gives the squared x-coordinates of the embedding's points
-on the x-axis when `t = 2 cos({2,4,8}π / 9)`. -/
-def f (t : ℝ) : ℝ := ((1 - c⁻¹) * t ^ 2 + (c - 2 * c⁻¹) * t + (2 * c⁻¹ - 1)) / 3
+theorem f8_bound : √(f (2 * cos (8 * π / 9))) ∈ Set.Ioo 0.674645 0.674646 := by
+  rw [f, div_eq_mul_inv, show (3⁻¹ : ℝ) = (3⁻¹ : ℚ) by simp]
+  have bc := c_mem_Ioo
+  have bd := c_inv_mem_Ioo
+  have bt := two_mul_cos8p9_mem_Ioo
+  generalize 2 * cos (8 * π / 9) = t at bt ⊢
+  dyadic_interval [prec := 30]
 
-/-- Rotate points in `E2` by `θ` about the origin. -/
-def rotate2D (θ : ℝ) : E2 →ₗ[ℝ] E2 := !![cos θ, -sin θ; sin θ, cos θ].toEuclideanLin
+theorem f4_bound : √(f (2 * cos (4 * π / 9))) ∈ Set.Ioo 0.384270 0.384271 := by
+  rw [f, div_eq_mul_inv, show (3⁻¹ : ℝ) = (3⁻¹ : ℚ) by simp]
+  have bc := c_mem_Ioo
+  have bd := c_inv_mem_Ioo
+  have bt := two_mul_cos4p9_mem_Ioo
+  generalize 2 * cos (4 * π / 9) = t at bt ⊢
+  dyadic_interval [prec := 30]
 
-/-- The base function of the Holt graph's unit-distance embedding. -/
-def udMap : Fin 9 × Fin 3 → E2
-  | (a, b) => rotate2D (2 * π / 9 * (a * 4 ^ b.val : Fin 9))
-    !₂[![1, -1, -1] b * √(f (2 * cos (![8, 4, 2] b * π / 9))), 0]
+theorem f2_bound : √(f (2 * cos (2 * π / 9))) ∈ Set.Ioo 0.630229 0.630230 := by
+  rw [f, div_eq_mul_inv, show (3⁻¹ : ℝ) = (3⁻¹ : ℚ) by simp]
+  have bc := c_mem_Ioo
+  have bd := c_inv_mem_Ioo
+  have bt := two_mul_cos2p9_mem_Ioo
+  generalize 2 * cos (2 * π / 9) = t at bt ⊢
+  dyadic_interval [prec := 30]
+
+end Injective
 
 /-- A unit-distance embedding of the Holt graph. -/
 def unitDistEmbedding : holtGraph.UnitDistEmbedding E2 where
