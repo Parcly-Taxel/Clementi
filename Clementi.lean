@@ -1,4 +1,5 @@
 import Clementi.Common.Fin
+import Clementi.Common.Geometry
 import Clementi.Design.Defs
 import Clementi.Design.SteinerTriple
 import Clementi.Graph.Transitive.Bouwer

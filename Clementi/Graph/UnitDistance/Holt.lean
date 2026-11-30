@@ -5,8 +5,8 @@ Authors: Jeremy Tan
 -/
 module
 
+public import Clementi.Common.Geometry
 public import Clementi.Graph.Transitive.Holt
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Combinatorics.SimpleGraph.UnitDistance.Basic
 
 meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Sqrt
@@ -27,12 +27,9 @@ Let `r₀ = √(f 8) = 0.674645...`, `r₁ = √(f 4) = 0.384270...` and `r₂ =
 
 public noncomputable section
 
+open Real EuclideanSpace
+
 namespace SimpleGraph.Holt
-
-open Real
-
-/-- Notation for the Euclidean plane. -/
-notation "E2" => EuclideanSpace ℝ (Fin 2)
 
 /-- The cube root of 3. -/
 abbrev c : ℝ := 3 ^ (3⁻¹ : ℝ)
@@ -45,13 +42,10 @@ abbrev c : ℝ := 3 ^ (3⁻¹ : ℝ)
 on the x-axis when `t = 2 cos({2,4,8}π / 9)`. -/
 def f (t : ℝ) : ℝ := ((1 - c⁻¹) * t ^ 2 + (c - 2 * c⁻¹) * t + (2 * c⁻¹ - 1)) / 3
 
-/-- Rotate points in `E2` by `θ` about the origin. -/
-def rotate2D (θ : ℝ) : E2 →ₗ[ℝ] E2 := !![cos θ, -sin θ; sin θ, cos θ].toEuclideanLin
-
 /-- The base function of the Holt graph's unit-distance embedding. -/
 def udMap : Fin 9 × Fin 3 → E2
   | (a, b) => rotate2D (2 * π / 9 * (a * 4 ^ b.val : Fin 9))
-    !₂[![1, -1, -1] b * √(f (2 * cos (![8, 4, 2] b * π / 9))), 0]
+      !₂[![1, -1, -1] b * √(f (2 * cos (![8, 4, 2] b * π / 9))), 0]
 
 /-! ### `udMap` is injective
 
@@ -151,6 +145,53 @@ theorem f2_bound : √(f (2 * cos (2 * π / 9))) ∈ Set.Ioo 0.630229 0.630230 :
   have bt := two_mul_cos2p9_mem_Ioo
   generalize 2 * cos (2 * π / 9) = t at bt ⊢
   dyadic_interval [prec := 30]
+
+lemma injective_sqrt_f : (fun b ↦ √(f (2 * cos (![8, 4, 2] b * π / 9)))).Injective := by
+  by_contra con
+  rw [Function.not_injective_iff] at con
+  obtain ⟨b₁, b₂, e, hn⟩ := con
+  wlog lb : b₁ < b₂ generalizing b₁ b₂
+  · exact this _ _ e.symm hn.symm (by lia)
+  obtain ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ :
+      b₁ = 0 ∧ b₂ = 1 ∨ b₁ = 0 ∧ b₂ = 2 ∨ b₁ = 1 ∧ b₂ = 2 := by lia
+  · exact (Set.Ioo_disjoint_Ioo.mpr (by norm_num)).notMem_of_mem_left f8_bound (e ▸ f4_bound)
+  · exact (Set.Ioo_disjoint_Ioo.mpr (by norm_num)).notMem_of_mem_left f8_bound (e ▸ f2_bound)
+  · exact (Set.Ioo_disjoint_Ioo.mpr (by norm_num)).notMem_of_mem_left f4_bound (e ▸ f2_bound)
+
+lemma sign_mul_sqrt_f_ne_zero {b : Fin 3} :
+    ![1, -1, -1] b * √(f (2 * cos (![8, 4, 2] b * π / 9))) ≠ 0 := by
+  rw [mul_ne_zero_iff_left (by fin_cases b <;> simp)]
+  fin_cases b <;> simp only [Fin.reduceFinMk, Matrix.cons_val]
+  · positivity [f8_bound.1]
+  · positivity [f4_bound.1]
+  · positivity [f2_bound.1]
+
+lemma two_mul_p9_mul_mem_Ico {i : Fin 9} : 2 * π / 9 * i ∈ Set.Ico 0 (2 * π) := by
+  refine ⟨by positivity, ?_⟩
+  rw [div_mul_eq_mul_div₀, div_lt_iff₀ (by positivity)]
+  exact mul_lt_mul_of_pos_left (mod_cast i.is_lt) two_pi_pos
+
+theorem injective_udMap : udMap.Injective := fun (a₁, b) (a₂, b') e ↦ by
+  simp only [udMap] at e
+  have beq : b = b' := by
+    apply_fun (‖·‖) at e
+    rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)] at e
+    simp_rw [(rotate2D _).norm_map, real_norm_sq_eq] at e
+    replace e : (![1, -1, -1] b * √(f (2 * cos (![8, 4, 2] b * π / 9)))) ^ 2 =
+        (![1, -1, -1] b' * √(f (2 * cos (![8, 4, 2] b' * π / 9)))) ^ 2 := by simpa using e
+    have bsq b : (![1, -1, -1] b) ^ 2 = (1 : ℝ) := by fin_cases b <;> simp
+    iterate 2 rw [mul_pow, bsq, one_mul] at e
+    rw [sq_eq_sq₀ (sqrt_nonneg _) (sqrt_nonneg _)] at e
+    exact injective_sqrt_f e
+  subst b'
+  set θ₁ := 2 * π / 9 * (a₁ * 4 ^ b.val : Fin 9)
+  set θ₂ := 2 * π / 9 * (a₂ * 4 ^ b.val : Fin 9)
+  replace e : cos θ₁ = cos θ₂ ∧ sin θ₁ = sin θ₂ := by
+    simpa [mul_right_inj' sign_mul_sqrt_f_ne_zero] using e
+  replace e := cos_sin_mem_Ico_inj e.1 e.2 two_mul_p9_mul_mem_Ico two_mul_p9_mul_mem_Ico
+  rw [mul_right_inj' (by positivity), Nat.cast_inj, Fin.val_eq_val] at e
+  apply_fun (· * 7 ^ b.val) at e
+  simpa [mul_assoc, ← mul_pow] using e
 
 end Injective
 
