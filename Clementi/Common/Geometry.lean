@@ -57,9 +57,22 @@ noncomputable def rotate2D (θ : ℝ) : E2 →ₗᵢ[ℝ] E2 :=
   rw [v.eq_toLp_two]
   ext i; fin_cases i <;> simp
 
+@[simp] lemma rotate2D_two_pi : rotate2D (2 * π) = LinearIsometry.id := by
+  ext v; rw [v.eq_toLp_two]; simp
+
 @[simp] lemma rotate2D_comp {θ ψ : ℝ} : (rotate2D θ).comp (rotate2D ψ) = rotate2D (θ + ψ) := by
   ext v i
   rw [v.eq_toLp_two, LinearIsometry.coe_comp]
   grind [rotate2D_apply, sin_add, cos_add]
+
+lemma periodic_rotate2D : rotate2D.Periodic (2 * π) := by simp [← rotate2D_comp]
+
+lemma rotate2D_fin_add {n : ℕ} {i j : Fin n} :
+    rotate2D (2 * π / n * (i + j)) = rotate2D (2 * π / n * (i + j).val) := by
+  rw [Fin.val_add_eq_ite]
+  split_ifs with h
+  · rw [Nat.cast_sub h, mul_sub, Nat.cast_add, div_mul_cancel₀ _ (mod_cast (by lia)),
+      periodic_rotate2D.sub_eq]
+  · simp
 
 end EuclideanSpace

@@ -279,13 +279,57 @@ theorem dist_udMap_02_11 : dist (udMap (0, 2)) (udMap (1, 1)) = 1 := by
   rw [et₁, et₂]
   exact f_identity (by simp [t, zeta9_decomp])
 
+variable (a : Fin 9) (b : Fin 3)
+
+lemma dist_udMap_zero_pos : dist (udMap (0, b + 1)) (udMap (1, b)) = 1 :=
+  match b with | 0 => dist_udMap_01_10 | 1 => dist_udMap_02_11 | 2 => dist_udMap_00_12
+
+lemma dist_udMap_zero_neg : dist (udMap (0, b + 1)) (udMap (-1, b)) = 1 := by
+  have e₁ : udMap (0, b + 1) 1 = 0 := by simp [udMap]
+  have e₂ : udMap (8, b) 0 = udMap (1, b) 0 := by
+    simp_rw [udMap, rotate2D_apply, Matrix.cons_val, zero_mul, sub_zero]
+    congr 1
+    rw [← cos_two_pi_sub]
+    fin_cases b <;> simp only [Fin.reducePow, Fin.reduceMul, Fin.coe_ofNat_eq_mod] <;> grind
+  have e₃ : udMap (8, b) 1 = -udMap (1, b) 1 := by
+    simp_rw [udMap, rotate2D_apply, Matrix.cons_val, zero_mul, add_zero, ← mul_neg]
+    congr 1
+    rw [← sin_two_pi_sub]
+    fin_cases b <;> simp only [Fin.reducePow, Fin.reduceMul, Fin.coe_ofNat_eq_mod] <;> grind
+  have src := dist_udMap_zero_pos b
+  rw [(udMap (0, _)).eq_toLp_two, (udMap (_, b)).eq_toLp_two, dist_toLp_toLp_eq_one_iff] at src ⊢
+  grind
+
+lemma dist_udMap_pos : dist (udMap (a, b + 1)) (udMap (4 * a + 1, b)) = 1 := by
+  convert (rotate2D (2 * π / 9 * (a * 4 ^ (b + 1).val : Fin 9))).dist_map
+      (udMap (0, b + 1)) (udMap (1, b)) ▸ dist_udMap_zero_pos b
+  · simp [udMap]
+  · rw [udMap, udMap, ← Function.comp_apply (f := rotate2D _) (g := rotate2D _),
+      ← LinearIsometry.coe_comp, rotate2D_comp, ← mul_add, show (9 : ℝ) = (9 : ℕ) by rfl,
+      rotate2D_fin_add]
+    congr; decide +revert
+
+lemma dist_udMap_neg : dist (udMap (a, b + 1)) (udMap (4 * a - 1, b)) = 1 := by
+  convert (rotate2D (2 * π / 9 * (a * 4 ^ (b + 1).val : Fin 9))).dist_map
+      (udMap (0, b + 1)) (udMap (-1, b)) ▸ dist_udMap_zero_neg b
+  · simp [udMap]
+  · rw [udMap, udMap, ← Function.comp_apply (f := rotate2D _) (g := rotate2D _),
+      ← LinearIsometry.coe_comp, rotate2D_comp, ← mul_add, show (9 : ℝ) = (9 : ℕ) by rfl,
+      rotate2D_fin_add]
+    congr; decide +revert
+
 end UnitDistance
 
 /-- A unit-distance embedding of the Holt graph. -/
 def unitDistEmbedding : holtGraph.UnitDistEmbedding E2 where
   p := ⟨_, injective_udMap⟩
-  unit_dist {v w} avw := by
-    simp
-    sorry
+  unit_dist := by
+    intro (a₁, b₁) (a₂, b₂) adj
+    simp only [holtGraph_adj, Function.Embedding.coeFn_mk] at adj ⊢
+    obtain ⟨rfl | rfl, rfl⟩ | ⟨rfl | rfl, rfl⟩ := adj
+    · exact dist_udMap_pos ..
+    · exact dist_udMap_neg ..
+    · rw [dist_comm]; exact dist_udMap_pos ..
+    · rw [dist_comm]; exact dist_udMap_neg ..
 
 end SimpleGraph.Holt
