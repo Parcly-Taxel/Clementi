@@ -28,11 +28,15 @@ lemma Real.cos_sin_mem_Ico_inj {θ ψ : ℝ} (hc : cos θ = cos ψ) (hs : sin θ
 
 namespace EuclideanSpace
 
-/-- Notation for the Euclidean plane. -/
-notation "E2" => EuclideanSpace ℝ (Fin 2)
-
 lemma eq_toLp_two {𝕜 : Type*} {v : EuclideanSpace 𝕜 (Fin 2)} : v = !₂[v 0, v 1] := by
   ext i; fin_cases i <;> rfl
+
+lemma dist_toLp_toLp_eq_one_iff {x₀ y₀ x₁ y₁ : ℝ} :
+    dist !₂[x₀, y₀] !₂[x₁, y₁] = 1 ↔ (x₀ - x₁) ^ 2 + (y₀ - y₁) ^ 2 = 1 := by
+  simp [dist_eq_norm_sub, PiLp.norm_eq_of_L2]
+
+/-- Notation for the Euclidean plane. -/
+notation "E2" => EuclideanSpace ℝ (Fin 2)
 
 /-- Rotate points in the Euclidean plane by `θ` about the origin. -/
 noncomputable def rotate2D (θ : ℝ) : E2 →ₗᵢ[ℝ] E2 :=
@@ -46,8 +50,8 @@ noncomputable def rotate2D (θ : ℝ) : E2 →ₗᵢ[ℝ] E2 :=
     rotate2D θ !₂[x, y] = !₂[x * cos θ - y * sin θ, x * sin θ + y * cos θ] := by
   ext i; fin_cases i <;> simp [rotate2D, sub_eq_add_neg]
 
-@[simp] lemma rotate2D_zero {v : E2} : rotate2D 0 v = v := by
-  rw [v.eq_toLp_two]; simp
+@[simp] lemma rotate2D_zero : rotate2D 0 = LinearIsometry.id := by
+  ext v; rw [v.eq_toLp_two]; simp
 
 @[simp] lemma rotate2D_pi {v : E2} : rotate2D π v = -v := by
   rw [v.eq_toLp_two]

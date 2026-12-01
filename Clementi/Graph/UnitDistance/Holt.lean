@@ -57,13 +57,13 @@ use it more. -/
 
 section Injective
 
-lemma c_mem_Ioo : c ∈ Set.Ioo 1.44224957 1.44224958 := by
+lemma c_bound : c ∈ Set.Ioo 1.44224957 1.44224958 := by
   rw [Set.mem_Ioo]
   conv_lhs => rw [← (show Odd 3 by lia).pow_lt_pow, c_equation]
   conv_rhs => rw [← (show Odd 3 by lia).pow_lt_pow, c_equation]
   norm_num
 
-lemma c_inv_mem_Ioo : c⁻¹ ∈ Set.Ioo 0.69336127 0.69336128 := by
+lemma c_inv_bound : c⁻¹ ∈ Set.Ioo 0.69336127 0.69336128 := by
   rw [Set.mem_Ioo]
   conv_lhs => rw [← (show Odd 3 by lia).pow_lt_pow, inv_pow, c_equation]
   conv_rhs => rw [← (show Odd 3 by lia).pow_lt_pow, inv_pow, c_equation]
@@ -78,7 +78,7 @@ lemma zeta9_decomp {t : ℝ} :
   rw [show 3 * (2 * π / 9) = π - π / 3 by ring, cos_pi_sub, cos_pi_div_three] at ha
   grind
 
-lemma two_mul_cos2p9_mem_Ioo : 2 * cos (2 * π / 9) ∈ Set.Ioo 1.53208888 1.53208889 := by
+lemma two_mul_cos2p9_bound : 2 * cos (2 * π / 9) ∈ Set.Ioo 1.53208888 1.53208889 := by
   obtain ⟨t, mt, ht⟩ : ∃ t ∈ Set.Ioo (1.53208888 : ℝ) 1.53208889, t ^ 3 - 3 * t + 1 = 0 :=
     intermediate_value_Ioo (by norm_num) (by fun_prop) (by norm_num)
   convert ← mt
@@ -95,7 +95,7 @@ lemma two_mul_cos2p9_mem_Ioo : 2 * cos (2 * π / 9) ∈ Set.Ioo 1.53208888 1.532
     exact Set.notMem_Ioo_of_le (by linarith)
   exact (ht.resolve_right n₁).resolve_right n₂
 
-lemma two_mul_cos4p9_mem_Ioo : 2 * cos (4 * π / 9) ∈ Set.Ioo 0.34729635 0.34729636 := by
+lemma two_mul_cos4p9_bound : 2 * cos (4 * π / 9) ∈ Set.Ioo 0.34729635 0.34729636 := by
   obtain ⟨t, mt, ht⟩ : ∃ t ∈ Set.Ioo (0.34729635 : ℝ) 0.34729636, t ^ 3 - 3 * t + 1 = 0 :=
     intermediate_value_Ioo' (by norm_num) (by fun_prop) (by norm_num)
   convert ← mt
@@ -106,44 +106,56 @@ lemma two_mul_cos4p9_mem_Ioo : 2 * cos (4 * π / 9) ∈ Set.Ioo 0.34729635 0.347
     exact Set.notMem_Ioo_of_le (by linarith)
   have n₂ : t ≠ 2 * cos (2 * π / 9) := by
     contrapose mt with rfl
-    exact Set.notMem_Ioo_of_ge (by linarith [two_mul_cos2p9_mem_Ioo.1])
+    exact Set.notMem_Ioo_of_ge (by linarith [two_mul_cos2p9_bound.1])
   exact (ht.resolve_right n₁).resolve_left n₂
 
-lemma two_mul_cos8p9_mem_Ioo : 2 * cos (8 * π / 9) ∈ Set.Ioo (-1.87938525) (-1.87938524) := by
+lemma two_mul_cos8p9_bound : 2 * cos (8 * π / 9) ∈ Set.Ioo (-1.87938525) (-1.87938524) := by
   obtain ⟨t, mt, ht⟩ : ∃ t ∈ Set.Ioo (-1.87938525 : ℝ) (-1.87938524), t ^ 3 - 3 * t + 1 = 0 :=
     intermediate_value_Ioo (by norm_num) (by fun_prop) (by norm_num)
   convert ← mt
   simp_rw [zeta9_decomp, mul_eq_zero, sub_eq_zero, or_assoc] at ht
   have n₁ : t ≠ 2 * cos (2 * π / 9) := by
     contrapose mt with rfl
-    exact Set.notMem_Ioo_of_ge (by linarith [two_mul_cos2p9_mem_Ioo.1])
+    exact Set.notMem_Ioo_of_ge (by linarith [two_mul_cos2p9_bound.1])
   have n₂ : t ≠ 2 * cos (4 * π / 9) := by
     contrapose mt with rfl
-    exact Set.notMem_Ioo_of_ge (by linarith [two_mul_cos4p9_mem_Ioo.1])
+    exact Set.notMem_Ioo_of_ge (by linarith [two_mul_cos4p9_bound.1])
   exact (ht.resolve_left n₁).resolve_left n₂
 
-theorem f8_bound : √(f (2 * cos (8 * π / 9))) ∈ Set.Ioo 0.674645 0.674646 := by
+theorem f8_bound : f (2 * cos (8 * π / 9)) ∈ Set.Ioo 0.4551470 0.4551471 := by
   rw [f, div_eq_mul_inv, show (3⁻¹ : ℝ) = (3⁻¹ : ℚ) by simp]
-  have bc := c_mem_Ioo
-  have bd := c_inv_mem_Ioo
-  have bt := two_mul_cos8p9_mem_Ioo
+  have bc := c_bound
+  have bd := c_inv_bound
+  have bt := two_mul_cos8p9_bound
   generalize 2 * cos (8 * π / 9) = t at bt ⊢
   dyadic_interval [prec := 30]
 
-theorem f4_bound : √(f (2 * cos (4 * π / 9))) ∈ Set.Ioo 0.384270 0.384271 := by
+theorem rf8_bound : √(f (2 * cos (8 * π / 9))) ∈ Set.Ioo 0.674645 0.674646 := by
+  have := f8_bound
+  dyadic_interval [prec := 30]
+
+theorem f4_bound : f (2 * cos (4 * π / 9)) ∈ Set.Ioo 0.1476640 0.1476641 := by
   rw [f, div_eq_mul_inv, show (3⁻¹ : ℝ) = (3⁻¹ : ℚ) by simp]
-  have bc := c_mem_Ioo
-  have bd := c_inv_mem_Ioo
-  have bt := two_mul_cos4p9_mem_Ioo
+  have bc := c_bound
+  have bd := c_inv_bound
+  have bt := two_mul_cos4p9_bound
   generalize 2 * cos (4 * π / 9) = t at bt ⊢
   dyadic_interval [prec := 30]
 
-theorem f2_bound : √(f (2 * cos (2 * π / 9))) ∈ Set.Ioo 0.630229 0.630230 := by
+theorem rf4_bound : √(f (2 * cos (4 * π / 9))) ∈ Set.Ioo 0.384270 0.384271 := by
+  have := f4_bound
+  dyadic_interval [prec := 30]
+
+theorem f2_bound : f (2 * cos (2 * π / 9)) ∈ Set.Ioo 0.3971889 0.3971890 := by
   rw [f, div_eq_mul_inv, show (3⁻¹ : ℝ) = (3⁻¹ : ℚ) by simp]
-  have bc := c_mem_Ioo
-  have bd := c_inv_mem_Ioo
-  have bt := two_mul_cos2p9_mem_Ioo
+  have bc := c_bound
+  have bd := c_inv_bound
+  have bt := two_mul_cos2p9_bound
   generalize 2 * cos (2 * π / 9) = t at bt ⊢
+  dyadic_interval [prec := 30]
+
+theorem rf2_bound : √(f (2 * cos (2 * π / 9))) ∈ Set.Ioo 0.630229 0.630230 := by
+  have := f2_bound
   dyadic_interval [prec := 30]
 
 lemma injective_sqrt_f : (fun b ↦ √(f (2 * cos (![8, 4, 2] b * π / 9)))).Injective := by
@@ -154,22 +166,24 @@ lemma injective_sqrt_f : (fun b ↦ √(f (2 * cos (![8, 4, 2] b * π / 9)))).In
   · exact this _ _ e.symm hn.symm (by lia)
   obtain ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ :
       b₁ = 0 ∧ b₂ = 1 ∨ b₁ = 0 ∧ b₂ = 2 ∨ b₁ = 1 ∧ b₂ = 2 := by lia
-  · exact (Set.Ioo_disjoint_Ioo.mpr (by norm_num)).notMem_of_mem_left f8_bound (e ▸ f4_bound)
-  · exact (Set.Ioo_disjoint_Ioo.mpr (by norm_num)).notMem_of_mem_left f8_bound (e ▸ f2_bound)
-  · exact (Set.Ioo_disjoint_Ioo.mpr (by norm_num)).notMem_of_mem_left f4_bound (e ▸ f2_bound)
+  · exact (Set.Ioo_disjoint_Ioo.mpr (by norm_num)).notMem_of_mem_left rf8_bound (e ▸ rf4_bound)
+  · exact (Set.Ioo_disjoint_Ioo.mpr (by norm_num)).notMem_of_mem_left rf8_bound (e ▸ rf2_bound)
+  · exact (Set.Ioo_disjoint_Ioo.mpr (by norm_num)).notMem_of_mem_left rf4_bound (e ▸ rf2_bound)
 
-lemma sign_mul_sqrt_f_ne_zero {b : Fin 3} :
-    ![1, -1, -1] b * √(f (2 * cos (![8, 4, 2] b * π / 9))) ≠ 0 := by
-  rw [mul_ne_zero_iff_left (by fin_cases b <;> simp)]
+lemma f_pos (b : Fin 3) : 0 < f (2 * cos (![8, 4, 2] b * π / 9)) := by
   fin_cases b <;> simp only [Fin.reduceFinMk, Matrix.cons_val]
   · positivity [f8_bound.1]
   · positivity [f4_bound.1]
   · positivity [f2_bound.1]
 
+lemma sign_mul_sqrt_f_ne_zero {b : Fin 3} :
+    ![1, -1, -1] b * √(f (2 * cos (![8, 4, 2] b * π / 9))) ≠ 0 :=
+  mul_ne_zero (by fin_cases b <;> simp) (sqrt_ne_zero'.mpr (f_pos b))
+
 lemma two_mul_p9_mul_mem_Ico {i : Fin 9} : 2 * π / 9 * i ∈ Set.Ico 0 (2 * π) := by
   refine ⟨by positivity, ?_⟩
   rw [div_mul_eq_mul_div₀, div_lt_iff₀ (by positivity)]
-  exact mul_lt_mul_of_pos_left (mod_cast i.is_lt) two_pi_pos
+  exact mul_lt_mul_of_pos_left (mod_cast i.isLt) two_pi_pos
 
 theorem injective_udMap : udMap.Injective := fun (a₁, b) (a₂, b') e ↦ by
   simp only [udMap] at e
@@ -195,9 +209,83 @@ theorem injective_udMap : udMap.Injective := fun (a₁, b) (a₂, b') e ↦ by
 
 end Injective
 
+/-! ### `udMap` places adjacent vertices at distance 1 -/
+
+section UnitDistance
+
+lemma f_identity {t : ℝ} (ht : t ^ 3 - 3 * t + 1 = 0) :
+    (1 - f t - f (t ^ 2 - 2)) ^ 2 = (t + 2) * f t * f (t ^ 2 - 2) := by
+  grind [f, show c⁻¹ = c ^ 2 / 3 by grind]
+
+theorem dist_udMap_00_12 : dist (udMap (0, 0)) (udMap (1, 2)) = 1 := by
+  suffices (√(f (2 * cos (8 * π / 9))) + √(f (2 * cos (2 * π / 9))) * cos (2 * π / 9 * 7)) ^ 2 +
+      (√(f (2 * cos (2 * π / 9))) * sin (2 * π / 9 * 7)) ^ 2 = 1 by
+    simp [*, udMap, dist_toLp_toLp_eq_one_iff]
+  suffices 1 - √(f (2 * cos (8 * π / 9))) ^ 2 - √(f (2 * cos (2 * π / 9))) ^ 2 =
+      2 * cos (2 * π - 4 * π / 9) * √(f (2 * cos (8 * π / 9))) * √(f (2 * cos (2 * π / 9))) by
+    grind [cos_sq_add_sin_sq]
+  obtain ⟨lb8, ub8⟩ := f8_bound
+  obtain ⟨lb2, ub2⟩ := f2_bound
+  iterate 2 rw [sq_sqrt (by positivity)]
+  rw [cos_two_pi_sub, ← sq_eq_sq₀ (by linarith) (by positivity [two_mul_cos4p9_bound.1])]
+  iterate 2 rw [mul_pow, sq_sqrt (by positivity)]
+  set t := 2 * cos (8 * π / 9)
+  have et₁ : (2 * cos (4 * π / 9)) ^ 2 = t + 2 := by
+    grind [cos_two_mul, show 8 * π / 9 = 2 * (4 * π / 9) by ring]
+  have et₂ : 2 * cos (2 * π / 9) = t ^ 2 - 2 := by
+    rw [← cos_two_pi_sub]
+    grind [cos_two_mul, show 2 * π - 2 * π / 9 = 2 * (8 * π / 9) by ring]
+  rw [et₁, et₂]
+  exact f_identity (by simp [t, zeta9_decomp])
+
+theorem dist_udMap_01_10 : dist (udMap (0, 1)) (udMap (1, 0)) = 1 := by
+  suffices (-√(f (2 * cos (4 * π / 9))) - √(f (2 * cos (8 * π / 9))) * cos (2 * π / 9)) ^ 2 +
+      (√(f (2 * cos (8 * π / 9))) * sin (2 * π / 9)) ^ 2 = 1 by
+    simp [*, udMap, dist_toLp_toLp_eq_one_iff]
+  suffices 1 - √(f (2 * cos (4 * π / 9))) ^ 2 - √(f (2 * cos (8 * π / 9))) ^ 2 =
+      2 * cos (2 * π / 9) * √(f (2 * cos (4 * π / 9))) * √(f (2 * cos (8 * π / 9))) by
+    grind [cos_sq_add_sin_sq]
+  obtain ⟨lb4, ub4⟩ := f4_bound
+  obtain ⟨lb8, ub8⟩ := f8_bound
+  iterate 2 rw [sq_sqrt (by positivity)]
+  rw [← sq_eq_sq₀ (by linarith) (by positivity [two_mul_cos2p9_bound.1])]
+  iterate 2 rw [mul_pow, sq_sqrt (by positivity)]
+  set t := 2 * cos (4 * π / 9)
+  have et₁ : (2 * cos (2 * π / 9)) ^ 2 = t + 2 := by
+    grind [cos_two_mul, show 4 * π / 9 = 2 * (2 * π / 9) by ring]
+  have et₂ : 2 * cos (8 * π / 9) = t ^ 2 - 2 := by
+    grind [cos_two_mul, show 8 * π / 9 = 2 * (4 * π / 9) by ring]
+  rw [et₁, et₂]
+  exact f_identity (by simp [t, zeta9_decomp])
+
+theorem dist_udMap_02_11 : dist (udMap (0, 2)) (udMap (1, 1)) = 1 := by
+  suffices (-√(f (2 * cos (2 * π / 9))) + √(f (2 * cos (4 * π / 9))) * cos (2 * π / 9 * 4)) ^ 2 +
+      (√(f (2 * cos (4 * π / 9))) * sin (2 * π / 9 * 4)) ^ 2 = 1 by
+    simp [*, udMap, dist_toLp_toLp_eq_one_iff]
+  suffices 1 - √(f (2 * cos (2 * π / 9))) ^ 2 - √(f (2 * cos (4 * π / 9))) ^ 2 =
+      -(2 * cos (8 * π / 9)) * √(f (2 * cos (2 * π / 9))) * √(f (2 * cos (4 * π / 9))) by
+    grind [cos_sq_add_sin_sq]
+  obtain ⟨lb2, ub2⟩ := f2_bound
+  obtain ⟨lb4, ub4⟩ := f4_bound
+  iterate 2 rw [sq_sqrt (by positivity)]
+  rw [← sq_eq_sq₀ (by linarith) (by positivity [lt_neg.mp two_mul_cos8p9_bound.2])]
+  iterate 2 rw [mul_pow, sq_sqrt (by positivity)]
+  set t := 2 * cos (2 * π / 9)
+  have et₁ : (-(2 * cos (8 * π / 9))) ^ 2 = t + 2 := by
+    rw [← mul_neg, ← cos_pi_sub]
+    grind [cos_two_mul, mul_div_assoc 2 π 9]
+  have et₂ : 2 * cos (4 * π / 9) = t ^ 2 - 2 := by
+    grind [cos_two_mul, show 4 * π / 9 = 2 * (2 * π / 9) by ring]
+  rw [et₁, et₂]
+  exact f_identity (by simp [t, zeta9_decomp])
+
+end UnitDistance
+
 /-- A unit-distance embedding of the Holt graph. -/
 def unitDistEmbedding : holtGraph.UnitDistEmbedding E2 where
-  p := sorry
-  unit_dist := sorry
+  p := ⟨_, injective_udMap⟩
+  unit_dist {v w} avw := by
+    simp
+    sorry
 
 end SimpleGraph.Holt
