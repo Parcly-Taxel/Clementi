@@ -41,7 +41,7 @@ def bouwerGraph (k m n : ℕ) [m.AtLeastTwo] [NeZero n] : SimpleGraph (Fin m × 
   symm.symm := by tauto
   loopless.irrefl := by simp [‹m.AtLeastTwo›.ne_one]
 
-variable {k m n : ℕ} [m.AtLeastTwo] [NeZero n] (hmn : (2 ^ m : Fin n) = 1)
+variable {k m n : ℕ} [m.AtLeastTwo] [NeZero n] (hmn : (2 : Fin n) ^ m = 1)
 
 @[simp] lemma bouwerGraph_adj {a b : Fin m} {v w : Fin k → Fin n} :
     (bouwerGraph k m n).Adj (a, v) (b, w) ↔
@@ -59,6 +59,9 @@ def bouwerS (s : Fin k → Fin n) : bouwerGraph k m n ≃g bouwerGraph k m n whe
   right_inv _ := by simp
   map_rel_iff' := by grind [bouwerGraph_adj]
 
+@[simp] lemma bouwerS_apply {a : Fin m} {v s : Fin k → Fin n} : bouwerS s (a, v) = (a, v + s) := by
+  simp [bouwerS]
+
 section Tau
 
 include hmn
@@ -66,9 +69,7 @@ include hmn
 omit [m.AtLeastTwo] in
 lemma bouwerGraph_mul_right_inj (i : Fin m) {v w : Fin n} :
     2 ^ i.val * v = 2 ^ i.val * w ↔ v = w where
-  mp h := by
-    apply_fun (2 ^ (m - i.val) * ·) at h
-    simpa [← mul_assoc, ← pow_add, hmn] using h
+  mp h := by simpa [← mul_assoc, ← pow_add, hmn] using congr(2 ^ (m - i.val) * $h)
   mpr := by lia
 
 omit [m.AtLeastTwo] in
@@ -100,14 +101,42 @@ def bouwerTau (i : Fin m) : bouwerGraph k m n ≃g bouwerGraph k m n where
   right_inv _ := by simp [← mul_assoc, ← pow_add, hmn]
   map_rel_iff' := by simp [bouwerTau_aux hmn]
 
-theorem isVertexTransitive_bouwerGraph : (bouwerGraph k m n).IsVertexTransitive := by
-  apply IsVertexTransitive.of_exists_iso_apply (0, 0)
-  suffices ∀ a, ∃ f : bouwerGraph k m n ≃g bouwerGraph k m n, f (0, 0) = (a, 0) by
-    intro (a, v)
-    obtain ⟨f, f0⟩ := this a
-    exact ⟨f.trans (bouwerS v), by simp [bouwerS, f0]⟩
-  exact fun a ↦ ⟨bouwerTau hmn a, by simp [bouwerTau, Pi.zero_def]⟩
+@[simp] lemma bouwerTau_apply {i a : Fin m} {v : Fin k → Fin n} :
+    bouwerTau hmn i (a, v) = (a + i, (2 ^ i.val * v ·)) := by simp [bouwerTau]
+
+theorem isVertexTransitive_bouwerGraph : (bouwerGraph k m n).IsVertexTransitive :=
+  .of_exists_iso_apply (0, 0) fun (a, v) ↦
+    ⟨(bouwerTau hmn a).trans (bouwerS v), by simp [Pi.zero_def]⟩
 
 end Tau
+
+lemma bouwerTheta_aux {a b : Fin m} {v w : Fin k → Fin n} {i : Fin k} :
+    a + 1 = b ∧ (((fun c ↦ v (c + i)) = fun c ↦ w (c + i)) ∨
+      ∃ c', (fun c ↦ v (c + i)) + Pi.single c' (2 ^ a.val) = fun c ↦ w (c + i)) ↔
+    a + 1 = b ∧ (v = w ∨ ∃ c, v + Pi.single c (2 ^ a.val) = w) := by
+  have := i.neZero
+  have l : (fun c ↦ v (c + i)) = (fun c ↦ w (c + i)) ↔ v = w := by
+    refine ⟨fun h ↦ ?_, by grind⟩
+    ext1 j
+    simpa using congr($h (j - i))
+  congr! 2
+  constructor <;> rintro ⟨j, h⟩
+  · refine ⟨j + i, ?_⟩
+    ext1 c
+    grind [Pi.add_apply, congr($h (c - i))]
+  · refine ⟨j - i, ?_⟩
+    ext1 c
+    grind [Pi.add_apply, congr($h (c + i))]
+
+/-- The automorphism `θ` in Conder/Žitnik. -/
+def bouwerTheta (i : Fin k) : bouwerGraph k m n ≃g bouwerGraph k m n where
+  toFun | (a, v) => (a, fun c ↦ v (c + i))
+  invFun | (a, v) => (a, fun c ↦ v (c - i))
+  left_inv _ := by have := i.neZero; simp
+  right_inv _ := by have := i.neZero; simp
+  map_rel_iff' := by simp [bouwerTheta_aux]
+
+@[simp] lemma bouwerTheta_apply {a : Fin m} {v : Fin k → Fin n} {i : Fin k} :
+    bouwerTheta i (a, v) = (a, fun c ↦ v (c + i)) := by simp [bouwerTheta]
 
 end SimpleGraph
