@@ -219,4 +219,10 @@ theorem IsEdgeTransitive.isSymmetric_of_exists_odd_degree [Finite V] (vt : G.IsV
   rw [Nat.not_odd_iff_even]
   exact ⟨#(O v), by simp_all [@Fintype.card_ne_zero _ _ ⟨v⟩]⟩
 
+theorem IsVertexTransitive.of_exists_iso_apply (v₀ : V) (h : ∀ v, ∃ f : G ≃g G, f v₀ = v) :
+    G.IsVertexTransitive := fun v w ↦ by
+  obtain ⟨f, fv⟩ := h v
+  obtain ⟨g, gw⟩ := h w
+  exact ⟨f.symm.trans g, by simp [← fv, gw]⟩
+
 end SimpleGraph

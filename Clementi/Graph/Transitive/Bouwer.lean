@@ -101,12 +101,7 @@ def bouwerTau (i : Fin m) : bouwerGraph k m n ≃g bouwerGraph k m n where
   map_rel_iff' := by simp [bouwerTau_aux hmn]
 
 theorem isVertexTransitive_bouwerGraph : (bouwerGraph k m n).IsVertexTransitive := by
-  suffices ∀ v, ∃ f : bouwerGraph k m n ≃g bouwerGraph k m n, f (0, 0) = v by
-    rw [isVertexTransitive_iff]
-    intro v w
-    obtain ⟨f, fv⟩ := this v
-    obtain ⟨g, gw⟩ := this w
-    exact ⟨f.symm.trans g, by simp [← fv, gw]⟩
+  apply IsVertexTransitive.of_exists_iso_apply (0, 0)
   suffices ∀ a, ∃ f : bouwerGraph k m n ≃g bouwerGraph k m n, f (0, 0) = (a, 0) by
     intro (a, v)
     obtain ⟨f, f0⟩ := this a

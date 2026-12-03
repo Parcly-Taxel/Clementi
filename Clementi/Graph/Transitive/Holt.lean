@@ -67,14 +67,8 @@ def holtReflectIso : holtGraph ≃g holtGraph where
   right_inv _ := by simp
   map_rel_iff' := by lia [Equiv.coe_fn_mk, holtGraph_adj]
 
-theorem isVertexTransitive_holtGraph : holtGraph.IsVertexTransitive := by
-  suffices ∀ v, ∃ f : holtGraph ≃g holtGraph, f (0, 0) = v by
-    rw [isVertexTransitive_iff]
-    intro v w
-    obtain ⟨f, fv⟩ := this v
-    obtain ⟨g, gw⟩ := this w
-    exact ⟨f.symm.trans g, by simp [← fv, gw]⟩
-  exact fun v ↦ ⟨holtVertexIso v.1 v.2, by simp⟩
+theorem isVertexTransitive_holtGraph : holtGraph.IsVertexTransitive :=
+  .of_exists_iso_apply (0, 0) fun v ↦ ⟨holtVertexIso v.1 v.2, by simp⟩
 
 theorem isEdgeTransitive_holtGraph : holtGraph.IsEdgeTransitive := by
   suffices ∀ v, holtGraph.Adj (0, 0) v → ∃ f : holtGraph ≃g holtGraph,
