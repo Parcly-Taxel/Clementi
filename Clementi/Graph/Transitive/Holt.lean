@@ -71,24 +71,7 @@ theorem isVertexTransitive_holtGraph : holtGraph.IsVertexTransitive :=
   .of_exists_iso_apply (0, 0) fun v ↦ ⟨holtVertexIso v.1 v.2, by simp⟩
 
 theorem isEdgeTransitive_holtGraph : holtGraph.IsEdgeTransitive := by
-  suffices ∀ v, holtGraph.Adj (0, 0) v → ∃ f : holtGraph ≃g holtGraph,
-      s((0, 0), (1, 2)).map f = s((0, 0), v) by
-    rw [isEdgeTransitive_iff]
-    rintro ⟨v₁, w₁⟩ ⟨v₂, w₂⟩ me₁ me₂
-    have vt := isVertexTransitive_holtGraph.exists_iso
-    obtain ⟨f₁, fv₁⟩ := vt v₁ (0, 0)
-    obtain ⟨f₂, fv₂⟩ := vt v₂ (0, 0)
-    obtain ⟨g₁, ge₁⟩ := this _ (fv₁ ▸ f₁.map_adj_iff.mpr me₁)
-    obtain ⟨g₂, ge₂⟩ := this _ (fv₂ ▸ f₂.map_adj_iff.mpr me₂)
-    conv_rhs at ge₁ => rw [← fv₁, ← Sym2.map_mk]
-    conv_rhs at ge₂ => rw [← fv₂, ← Sym2.map_mk]
-    refine ⟨f₁.trans g₁.symm |>.trans g₂ |>.trans f₂.symm, ?_⟩
-    apply_fun (·.map g₁.symm) at ge₁
-    simp_rw [Sym2.map_map, RelIso.symm_comp_self, Sym2.map_id, id_eq] at ge₁
-    rw [ge₁, Sym2.map_map] at ge₂
-    apply_fun (·.map f₂.symm) at ge₂
-    simp_rw [Sym2.map_map, RelIso.symm_comp_self, Sym2.map_id, id_eq] at ge₂
-    exact ge₂
+  apply isVertexTransitive_holtGraph.isEdgeTransitive_of_exists_iso_map (0, 0) (1, 2)
   intro (a, b) adj
   obtain ⟨rfl, rfl | rfl⟩ | ⟨rfl, rfl | rfl⟩ :
       b = 2 ∧ (a = 1 ∨ a = 8) ∨ b = 1 ∧ (a = 2 ∨ a = 7) := by decide +revert

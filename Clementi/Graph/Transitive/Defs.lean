@@ -225,4 +225,22 @@ theorem IsVertexTransitive.of_exists_iso_apply (v₀ : V) (h : ∀ v, ∃ f : G 
   obtain ⟨g, gw⟩ := h w
   exact ⟨f.symm.trans g, by simp [← fv, gw]⟩
 
+theorem IsVertexTransitive.isEdgeTransitive_of_exists_iso_map (vt : G.IsVertexTransitive)
+    (v₀ w₀ : V) (h : ∀ w, G.Adj v₀ w → ∃ f : G ≃g G, s(v₀, w₀).map f = s(v₀, w)) :
+    G.IsEdgeTransitive := by
+  rintro ⟨v₁, w₁⟩ ⟨v₂, w₂⟩ me₁ me₂
+  obtain ⟨f₁, fv₁⟩ := vt v₁ v₀
+  obtain ⟨f₂, fv₂⟩ := vt v₂ v₀
+  obtain ⟨g₁, ge₁⟩ := h _ (fv₁ ▸ f₁.map_adj_iff.mpr me₁)
+  obtain ⟨g₂, ge₂⟩ := h _ (fv₂ ▸ f₂.map_adj_iff.mpr me₂)
+  conv_rhs at ge₁ => rw [← fv₁, ← Sym2.map_mk]
+  conv_rhs at ge₂ => rw [← fv₂, ← Sym2.map_mk]
+  refine ⟨f₁.trans g₁.symm |>.trans g₂ |>.trans f₂.symm, ?_⟩
+  apply_fun (·.map g₁.symm) at ge₁
+  simp_rw [Sym2.map_map, RelIso.symm_comp_self, Sym2.map_id, id_eq] at ge₁
+  rw [ge₁, Sym2.map_map] at ge₂
+  apply_fun (·.map f₂.symm) at ge₂
+  simp_rw [Sym2.map_map, RelIso.symm_comp_self, Sym2.map_id, id_eq] at ge₂
+  exact ge₂
+
 end SimpleGraph

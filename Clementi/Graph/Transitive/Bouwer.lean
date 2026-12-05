@@ -108,35 +108,31 @@ theorem isVertexTransitive_bouwerGraph : (bouwerGraph k m n).IsVertexTransitive 
   .of_exists_iso_apply (0, 0) fun (a, v) ↦
     ⟨(bouwerTau hmn a).trans (bouwerS v), by simp [Pi.zero_def]⟩
 
-end Tau
+open Function
 
-lemma bouwerTheta_aux {a b : Fin m} {v w : Fin k → Fin n} {i : Fin k} :
-    a + 1 = b ∧ (((fun c ↦ v (c + i)) = fun c ↦ w (c + i)) ∨
-      ∃ c', (fun c ↦ v (c + i)) + Pi.single c' (2 ^ a.val) = fun c ↦ w (c + i)) ↔
+lemma bouwerPsi_aux {a b : Fin m} {v w : Fin k → Fin n} {i : Fin k} :
+    a + 1 = b ∧ (update v i (2 ^ a.val - 1 - ∑ j, v j) = update w i (2 ^ b.val - 1 - ∑ j, w j) ∨
+    ∃ c, update v i (2 ^ a.val - 1 - ∑ j, v j) + Pi.single c (2 ^ a.val) =
+      update w i (2 ^ b.val - 1 - ∑ j, w j)) ↔
     a + 1 = b ∧ (v = w ∨ ∃ c, v + Pi.single c (2 ^ a.val) = w) := by
-  have := i.neZero
-  have l : (fun c ↦ v (c + i)) = (fun c ↦ w (c + i)) ↔ v = w := by
-    refine ⟨fun h ↦ ?_, by grind⟩
-    ext1 j
-    simpa using congr($h (j - i))
-  congr! 2
-  constructor <;> rintro ⟨j, h⟩
-  · refine ⟨j + i, ?_⟩
-    ext1 c
-    grind [Pi.add_apply, congr($h (c - i))]
-  · refine ⟨j - i, ?_⟩
-    ext1 c
-    grind [Pi.add_apply, congr($h (c + i))]
+  sorry
 
-/-- The automorphism `θ` in Conder/Žitnik. -/
-def bouwerTheta (i : Fin k) : bouwerGraph k m n ≃g bouwerGraph k m n where
-  toFun | (a, v) => (a, fun c ↦ v (c + i))
-  invFun | (a, v) => (a, fun c ↦ v (c - i))
-  left_inv _ := by have := i.neZero; simp
-  right_inv _ := by have := i.neZero; simp
-  map_rel_iff' := by simp [bouwerTheta_aux]
+/-- The automorphism `ψ` in Conder/Žitnik. -/
+def bouwerPsi (i : Fin k) : bouwerGraph k m n ≃g bouwerGraph k m n where
+  toFun | (a, v) => (a, update v i (2 ^ a.val - 1 - ∑ j, v j))
+  invFun | (a, v) => (a, update v i (2 ^ a.val - 1 - ∑ j, v j))
+  left_inv _ := by simp [sum_update_of_mem]
+  right_inv _ := by simp [sum_update_of_mem]
+  map_rel_iff' := by simp [bouwerPsi_aux hmn]
 
-@[simp] lemma bouwerTheta_apply {a : Fin m} {v : Fin k → Fin n} {i : Fin k} :
-    bouwerTheta i (a, v) = (a, fun c ↦ v (c + i)) := by simp [bouwerTheta]
+@[simp] lemma bouwerPsi_apply {a : Fin m} {v : Fin k → Fin n} {i : Fin k} :
+    bouwerPsi hmn i (a, v) = (a, update v i (2 ^ a.val - 1 - ∑ j, v j)) := by simp [bouwerPsi]
+
+theorem isEdgeTransitive_bouwerGraph : (bouwerGraph k m n).IsEdgeTransitive := by
+  apply (isVertexTransitive_bouwerGraph hmn).isEdgeTransitive_of_exists_iso_map (0, 0) (1, 0)
+  intro (a, v) adj
+  sorry
+
+end Tau
 
 end SimpleGraph
