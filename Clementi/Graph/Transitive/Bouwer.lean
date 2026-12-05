@@ -62,7 +62,7 @@ def bouwerS (s : Fin k → Fin n) : bouwerGraph k m n ≃g bouwerGraph k m n whe
 @[simp] lemma bouwerS_apply {a : Fin m} {v s : Fin k → Fin n} : bouwerS s (a, v) = (a, v + s) := by
   simp [bouwerS]
 
-section Tau
+section
 
 include hmn
 
@@ -75,8 +75,7 @@ lemma bouwerGraph_mul_right_inj (i : Fin m) {v w : Fin n} :
 omit [m.AtLeastTwo] in
 lemma bouwerGraph_pow_add (i j : Fin m) :
     (2 : Fin n) ^ (i + j).val = 2 ^ i.val * 2 ^ j.val := by
-  rw [← pow_add, ← (i.val + j.val).mod_add_div m, pow_add, pow_mul, hmn, one_pow, mul_one,
-    Fin.val_add]
+  rw [← pow_add, ← (i.val + j.val).mod_add_div m, pow_add, pow_mul, hmn, one_pow, mul_one, val_add]
 
 lemma bouwerTau_aux {a b i : Fin m} {v w : Fin k → Fin n} :
     a + i + 1 = b + i ∧ ((2 ^ i.val * v ·) = (2 ^ i.val * w ·) ∨
@@ -110,29 +109,78 @@ theorem isVertexTransitive_bouwerGraph : (bouwerGraph k m n).IsVertexTransitive 
 
 open Function
 
-lemma bouwerPsi_aux {a b : Fin m} {v w : Fin k → Fin n} {i : Fin k} :
-    a + 1 = b ∧ (update v i (2 ^ a.val - 1 - ∑ j, v j) = update w i (2 ^ b.val - 1 - ∑ j, w j) ∨
+lemma bouwerPsiHom_aux {a : Fin m} {v w : Fin k → Fin n} {i : Fin k}
+    (hvw : v = w ∨ ∃ c, v + Pi.single c (2 ^ a.val) = w) :
+    update v i (2 ^ a.val - 1 - ∑ j, v j) = update w i (2 ^ (a + 1).val - 1 - ∑ j, w j) ∨
     ∃ c, update v i (2 ^ a.val - 1 - ∑ j, v j) + Pi.single c (2 ^ a.val) =
-      update w i (2 ^ b.val - 1 - ∑ j, w j)) ↔
-    a + 1 = b ∧ (v = w ∨ ∃ c, v + Pi.single c (2 ^ a.val) = w) := by
-  sorry
+      update w i (2 ^ (a + 1).val - 1 - ∑ j, w j) := by
+  have e₁ : (2 : Fin n) ^ (a + 1).val = 2 ^ a.val + 2 ^ a.val := by
+    rw [bouwerGraph_pow_add hmn, val_one', Nat.mod_eq_of_lt ‹m.AtLeastTwo›.one_lt]
+    lia
+  have e₂ (c) : 2 ^ (a + 1).val - 1 - ∑ j : Fin k, (v + Pi.single c (2 ^ a.val) : _ → _) j =
+      2 ^ a.val - 1 - ∑ j, v j := by
+    simp_rw [Pi.add_apply, sum_add_distrib, Fintype.sum_pi_single']
+    grind
+  obtain rfl | ⟨c, rfl⟩ := hvw
+  · refine .inr ⟨i, ?_⟩
+    conv_rhs => enter [1]; rw [← zero_add v]
+    rw [e₁, add_sub_assoc, add_sub_assoc, update_add, add_comm]
+    congr
+  · obtain rfl | hic := eq_or_ne i c
+    · left
+      conv_rhs => rw [e₂, ← add_zero (_ - _)]
+      simp [Pi.update_eq_sub_add_single, Pi.single_add]
+    · refine .inr ⟨c, ?_⟩
+      conv_rhs => rw [e₂, ← add_zero (_ - _)]
+      rw [update_add, ← eq_update_self_iff.mpr (Pi.single_eq_of_ne hic _)]
+
+/-- One direction of `bouwerPsi`. -/
+def bouwerPsiHom (i : Fin k) : bouwerGraph k m n →g bouwerGraph k m n where
+  toFun | (a, v) => (a, update v i (2 ^ a.val - 1 - ∑ j, v j))
+  map_rel' := by
+    intro (a, v) (b, w)
+    apply Or.imp <;> rintro ⟨rfl, hvw⟩ <;> exact ⟨rfl, bouwerPsiHom_aux hmn hvw⟩
 
 /-- The automorphism `ψ` in Conder/Žitnik. -/
 def bouwerPsi (i : Fin k) : bouwerGraph k m n ≃g bouwerGraph k m n where
-  toFun | (a, v) => (a, update v i (2 ^ a.val - 1 - ∑ j, v j))
-  invFun | (a, v) => (a, update v i (2 ^ a.val - 1 - ∑ j, v j))
-  left_inv _ := by simp [sum_update_of_mem]
-  right_inv _ := by simp [sum_update_of_mem]
-  map_rel_iff' := by simp [bouwerPsi_aux hmn]
+  toFun := bouwerPsiHom hmn i
+  invFun := bouwerPsiHom hmn i
+  left_inv _ := by simp [bouwerPsiHom, sum_update_of_mem]
+  right_inv _ := by simp [bouwerPsiHom, sum_update_of_mem]
+  map_rel_iff' {av bw} := by
+    simp only [Equiv.coe_fn_mk]
+    constructor <;> intro h
+    · simpa [bouwerPsiHom, sum_update_of_mem] using (bouwerPsiHom hmn i).map_rel h
+    · exact (bouwerPsiHom hmn i).map_rel h
 
 @[simp] lemma bouwerPsi_apply {a : Fin m} {v : Fin k → Fin n} {i : Fin k} :
-    bouwerPsi hmn i (a, v) = (a, update v i (2 ^ a.val - 1 - ∑ j, v j)) := by simp [bouwerPsi]
+    bouwerPsi hmn i (a, v) = (a, update v i (2 ^ a.val - 1 - ∑ j, v j)) := by
+  simp [bouwerPsi, bouwerPsiHom]
 
 theorem isEdgeTransitive_bouwerGraph : (bouwerGraph k m n).IsEdgeTransitive := by
   apply (isVertexTransitive_bouwerGraph hmn).isEdgeTransitive_of_exists_iso_map (0, 0) (1, 0)
-  intro (a, v) adj
-  sorry
+  have ψ0 (c : Fin k) : (bouwerPsi hmn c) (0, 0) = (0, 0) := by simp
+  rintro ⟨a, v⟩ (⟨ha, rfl | ⟨c, hv⟩⟩ | ⟨ha, rfl | ⟨c, hv⟩⟩)
+  all_goals
+    simp only [zero_add, add_eq_zero_iff_eq_neg] at ha
+    subst ha
+  · exact ⟨Iso.refl, by simp⟩
+  · refine ⟨bouwerPsi hmn c, ?_⟩
+    suffices Pi.single c 1 = v by
+      simpa [‹m.AtLeastTwo›.ne_one, Nat.mod_eq_of_lt ‹m.AtLeastTwo›.one_lt,
+        show (2 - 1 : Fin n) = 1 by grind]
+    simpa using hv
+  · exact ⟨bouwerTau hmn (-1), by simp [Pi.zero_def]⟩
+  · refine ⟨(bouwerTau hmn (-1)).trans (bouwerPsi hmn c), ?_⟩
+    suffices Pi.single c (2 ^ (-1 : Fin m).val - 1) = v by
+      simpa [‹m.AtLeastTwo›.ne_one, Pi.zero_def]
+    rw [add_eq_zero_iff_eq_neg, ← Pi.single_neg] at hv
+    convert hv.symm
+    have e : (2 : Fin n) ^ (-1 + 1 : Fin m).val = 2 ^ (-1 : Fin m).val + 2 ^ (-1 : Fin m).val := by
+      rw [bouwerGraph_pow_add hmn, val_one', Nat.mod_eq_of_lt ‹m.AtLeastTwo›.one_lt]
+      lia
+    rw [sub_eq_iff_comm, sub_neg_eq_add, ← e, neg_add_cancel, val_zero, pow_zero]
 
-end Tau
+end
 
 end SimpleGraph
