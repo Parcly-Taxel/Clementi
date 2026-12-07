@@ -24,10 +24,10 @@ variable {A : Type*} [AddCommGroup A] {T : A ≃+ A} {a : A} {r : ℕ}
 
 variable (T a r) in
 /-- The Folkman graph with automorphism `T`, shift `a` and `r` repeats. We use a sum type
-rather than `Bool/Fin 2 × Fin r × A` to emphasise that the two sides are distinct. -/
+rather than `Bool × Fin r × A` to emphasise that the two sides are distinct. -/
 def folkmanGraph : SimpleGraph (Fin r × A ⊕ Fin r × A) where
   Adj
-  | .inl v, .inr w | .inr w, .inl v => v.2 = w.2 ∨ v.2 + (v.1.val • T) a = w.2
+  | .inl (i, x), .inr (_, y) | .inr (_, y), .inl (i, x) => x = y ∨ x + (i.val • T) a = y
   | _, _ => False
   symm.symm := by lia
 
@@ -85,16 +85,9 @@ lemma neighborFinset_folkmanGraph_inr [DecidableEq A] :
   ext x
   simp [← mem_neighborSet, neighborSet_folkmanGraph_inr]
 
-end
-
-variable (rT : (r • T) a = a ∨ (r • T) a = -a)
-  (pT : ∀ i < r, i ≠ 0 → (i • T) a ≠ a) (nT : ∀ i < r, (i • T) a ≠ -a)
-
 open Finset in
-include nT in
-theorem isRegularOfDegree_folkmanGraph [DecidableEq A] [NeZero r] :
+theorem isRegularOfDegree_folkmanGraph [DecidableEq A] (na : a ≠ 0) :
     (folkmanGraph T a r).IsRegularOfDegree (2 * r) := fun x ↦ by
-  have na : a ≠ 0 := by grind [nT _ ‹NeZero r›.pos]
   have Tnz (i : Fin r) : (i.val • T) a ≠ 0 := by rwa [AddEquiv.map_ne_zero_iff]
   cases x with
   | inl v =>
@@ -105,6 +98,11 @@ theorem isRegularOfDegree_folkmanGraph [DecidableEq A] [NeZero r] :
     rw [degree, neighborFinset_folkmanGraph_inr, card_biUnion (by rintro i - j - hn; simp; lia)]
     conv_lhs => enter [2, i]; rw [card_pair (by grind)]
     simp [mul_comm]
+
+end
+
+variable (rT : (r • T) a = a ∨ (r • T) a = -a)
+  (pT : ∀ i < r, i ≠ 0 → (i • T) a ≠ a) (nT : ∀ i < r, (i • T) a ≠ -a)
 
 include pT nT in
 theorem not_isVertexTransitive_folkmanGraph [r.AtLeastTwo] :
@@ -135,8 +133,7 @@ theorem not_isVertexTransitive_folkmanGraph [r.AtLeastTwo] :
   grind [Set.pair_eq_pair_iff]
 
 /-- The automorphism `ρ` in Folkman when `(r • T) a = a`. -/
-def folkmanRhoPlus [NeZero r] (rT : (r • T) a = a) :
-    folkmanGraph T a r ≃g folkmanGraph T a r where
+def folkmanRhoP [NeZero r] (rT : (r • T) a = a) : folkmanGraph T a r ≃g folkmanGraph T a r where
   toFun
   | .inl v => .inl (v.1 + 1, T v.2)
   | .inr w => .inr (w.1, T w.2)
@@ -156,8 +153,7 @@ def folkmanRhoPlus [NeZero r] (rT : (r • T) a = a) :
     all_goals simp [red, ← map_add]
 
 /-- The automorphism `ρ` in Folkman when `(r • T) a = -a`. -/
-def folkmanRhoMinus [NeZero r] (rT : (r • T) a = -a) :
-    folkmanGraph T a r ≃g folkmanGraph T a r where
+def folkmanRhoM [NeZero r] (rT : (r • T) a = -a) : folkmanGraph T a r ≃g folkmanGraph T a r where
   toFun
   | .inl v => .inl (v.1 + 1, T v.2 - if v.1 + 1 = 0 then a else 0)
   | .inr w => .inr (w.1, T w.2)
@@ -194,29 +190,29 @@ lemma isEdgeTransitive_folkmanGraph_aux1 (v w : Fin r × A) (_ : NeZero r := v.1
   | zero => exact ⟨Iso.refl, c, by simp⟩
   | succ i ih =>
     obtain rT | rT := rT
-    · have ll : ((folkmanRhoPlus rT).symm (.inl (i.succ, c))).isLeft := by simp [folkmanRhoPlus]
+    · have ll : ((folkmanRhoP rT).symm (.inl (i.succ, c))).isLeft := by simp [folkmanRhoP]
       rw [Sum.isLeft_iff] at ll
       obtain ⟨⟨i', c'⟩, hp⟩ := ll
-      have rr : ((folkmanRhoPlus rT).symm (.inr w)).isRight := by simp [folkmanRhoPlus]
+      have rr : ((folkmanRhoP rT).symm (.inr w)).isRight := by simp [folkmanRhoP]
       rw [Sum.isRight_iff] at rr
       obtain ⟨w₁, hw₁⟩ := rr
       obtain ⟨f, b, w₂, hw₂⟩ := ih w₁ c'
-      refine ⟨(folkmanRhoPlus rT).symm.trans f, b, w₂, ?_⟩
+      refine ⟨(folkmanRhoP rT).symm.trans f, b, w₂, ?_⟩
       have i'_eq : i' = i.castSucc := by
-        simp_rw [folkmanRhoPlus, RelIso.coe_fn_symm_mk, Equiv.symm_mk, Equiv.coe_fn_mk,
+        simp_rw [folkmanRhoP, RelIso.coe_fn_symm_mk, Equiv.symm_mk, Equiv.coe_fn_mk,
           Sum.inl.injEq, Prod.mk.injEq, ← Fin.coeSucc_eq_succ, add_sub_cancel_right] at hp
         exact hp.1.symm
       rwa [RelIso.trans_apply, hp, i'_eq, RelIso.trans_apply, hw₁]
-    · have ll : ((folkmanRhoMinus rT).symm (.inl (i.succ, c))).isLeft := by simp [folkmanRhoMinus]
+    · have ll : ((folkmanRhoM rT).symm (.inl (i.succ, c))).isLeft := by simp [folkmanRhoM]
       rw [Sum.isLeft_iff] at ll
       obtain ⟨⟨i', c'⟩, hp⟩ := ll
-      have rr : ((folkmanRhoMinus rT).symm (.inr w)).isRight := by simp [folkmanRhoMinus]
+      have rr : ((folkmanRhoM rT).symm (.inr w)).isRight := by simp [folkmanRhoM]
       rw [Sum.isRight_iff] at rr
       obtain ⟨w₁, hw₁⟩ := rr
       obtain ⟨f, b, w₂, hw₂⟩ := ih w₁ c'
-      refine ⟨(folkmanRhoMinus rT).symm.trans f, b, w₂, ?_⟩
+      refine ⟨(folkmanRhoM rT).symm.trans f, b, w₂, ?_⟩
       have i'_eq : i' = i.castSucc := by
-        simp_rw [folkmanRhoMinus, RelIso.coe_fn_symm_mk, Equiv.symm_mk, Equiv.coe_fn_mk,
+        simp_rw [folkmanRhoM, RelIso.coe_fn_symm_mk, Equiv.symm_mk, Equiv.coe_fn_mk,
           Sum.inl.injEq, Prod.mk.injEq, ← Fin.coeSucc_eq_succ, add_sub_cancel_right] at hp
         exact hp.1.symm
       rwa [RelIso.trans_apply, hp, i'_eq, RelIso.trans_apply, hw₁]
@@ -300,9 +296,9 @@ theorem isEdgeTransitive_folkmanGraph : (folkmanGraph T a r).IsEdgeTransitive :=
 def folkmanGraph20AddEquiv : Fin 5 ≃+ Fin 5 where
   toFun := (2 * ·)
   invFun := (3 * ·)
-  left_inv _ := by decide +revert
-  right_inv _ := by decide +revert
-  map_add' _ _ := by rw [mul_add]
+  left_inv := by decide
+  right_inv := by decide
+  map_add' _ _ := mul_add ..
 
 /-- "The" Folkman graph on 20 vertices, the smallest semi-symmetric graph. -/
 abbrev folkmanGraph20 : SimpleGraph (Fin 2 × Fin 5 ⊕ Fin 2 × Fin 5) :=
