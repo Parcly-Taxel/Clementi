@@ -11,26 +11,9 @@ public import Clementi.Graph.Transitive.Defs
 /-!
 # Folkman's semi-symmetric graphs
 
-https://github.com/leanprover-community/mathlib4/pull/45346
-
-A semi-symmetric graph is a regular edge-transitive but not vertex-transitive graph.
-Jon Folkman provided the first explicit examples using a general construction
-based on an abelian group `A`, an automorphism of that group `T` and a number `r`,
-which is reproduced here. "The" Folkman graph on 20 vertices, the smallest semi-symmetric graph,
-is the result of this construction with `A = Fin 5`, `T = (2 * ·)` and `r = 2`.
-
 Jon Folkman, "Regular line-symmetric graphs",
 _Journal of Combinatorial Theory_ **3** (3), pp. 215–232, 1967.
 doi:[10.1016/S0021-9800(67)80069-3](https://doi.org/10.1016/S0021-9800(67)80069-3)
-
-## Main declarations
-
-* `SimpleGraph.folkmanGraph`: the generalized Folkman graph as defined in [folkman].
-* `SimpleGraph.isRegularOfDegree_folkmanGraph`: the generalized Folkman graph is `2 * r`-regular.
-* `SimpleGraph.not_isVertexTransitive_folkmanGraph`: the generalized Folkman graph is
-  **not** vertex-transitive.
-* `SimpleGraph.isEdgeTransitive_folkmanGraph`: the generalized Folkman graph is edge-transitive.
-* `SimpleGraph.folkmanGraph20`: the 20-vertex Folkman graph.
 -/
 
 public section
@@ -40,12 +23,13 @@ namespace SimpleGraph
 variable {A : Type*} [AddCommGroup A] {T : A ≃+ A} {a : A} {r : ℕ}
 
 variable (T a r) in
-/-- The generalized Folkman graph with automorphism `T`, distinguished element `a` and
-size parameter `r`. -/
+/-- The Folkman graph with automorphism `T`, shift `a` and `r` repeats. We use a sum type
+rather than `Bool/Fin 2 × Fin r × A` to emphasise that the two sides are distinct. -/
 def folkmanGraph : SimpleGraph (Fin r × A ⊕ Fin r × A) where
   Adj
   | .inl v, .inr w | .inr w, .inl v => v.2 = w.2 ∨ v.2 + (v.1.val • T) a = w.2
   | _, _ => False
+  symm.symm := by lia
 
 section
 
@@ -150,7 +134,7 @@ theorem not_isVertexTransitive_folkmanGraph [r.AtLeastTwo] :
     exact nb
   grind [Set.pair_eq_pair_iff]
 
-/-- The automorphism `ρ` in [folkman] when `(r • T) a = a`. -/
+/-- The automorphism `ρ` in Folkman when `(r • T) a = a`. -/
 def folkmanRhoPlus [NeZero r] (rT : (r • T) a = a) :
     folkmanGraph T a r ≃g folkmanGraph T a r where
   toFun
@@ -171,7 +155,7 @@ def folkmanRhoPlus [NeZero r] (rT : (r • T) a = a) :
     case inl.inl | inr.inr => simp
     all_goals simp [red, ← map_add]
 
-/-- The automorphism `ρ` in [folkman] when `(r • T) a = -a`. -/
+/-- The automorphism `ρ` in Folkman when `(r • T) a = -a`. -/
 def folkmanRhoMinus [NeZero r] (rT : (r • T) a = -a) :
     folkmanGraph T a r ≃g folkmanGraph T a r where
   toFun
@@ -238,7 +222,7 @@ lemma isEdgeTransitive_folkmanGraph_aux1 (v w : Fin r × A) (_ : NeZero r := v.1
       rwa [RelIso.trans_apply, hp, i'_eq, RelIso.trans_apply, hw₁]
 
 variable (T a r) in
-/-- A combination of the commuting automorphisms `σ` and `τ` in [folkman]. -/
+/-- A combination of the commuting automorphisms `σ` and `τ` in Folkman. -/
 def folkmanST (i : Fin r) (c : A) (_ : NeZero r := i.neZero) :
     folkmanGraph T a r ≃g folkmanGraph T a r where
   toFun
@@ -264,7 +248,7 @@ lemma isEdgeTransitive_folkmanGraph_aux2 (v w : Fin r × A) (_ : NeZero r := v.1
     Sum.inr.injEq, add_neg_cancel, sub_eq_add_neg, true_and]
 
 variable (T a r) in
-/-- The automorphism `η` in [folkman]. -/
+/-- The automorphism `η` in Folkman. -/
 def folkmanEta : folkmanGraph T a r ≃g folkmanGraph T a r where
   toFun
   | .inl v => .inl (v.1, -(v.2 + (v.1.val • T) a))
@@ -282,17 +266,19 @@ def folkmanEta : folkmanGraph T a r ≃g folkmanGraph T a r where
       rw [neg_add_cancel_comm, ← neg_add_rev, neg_inj, neg_inj, or_comm]
 
 include rT in
-theorem isEdgeTransitive_folkmanGraph [NeZero r] : (folkmanGraph T a r).IsEdgeTransitive := by
+theorem isEdgeTransitive_folkmanGraph : (folkmanGraph T a r).IsEdgeTransitive := by
+  obtain rfl | _ := eq_zero_or_neZero r
+  · simp [isEdgeTransitive_iff]
   suffices ∀ v w, (folkmanGraph T a r).Adj (.inl v) (.inr w) →
       ∃ f : folkmanGraph T a r ≃g folkmanGraph T a r,
       f (.inl v) = .inl (0, 0) ∧ f (.inr w) = .inr (0, 0) by
     rw [isEdgeTransitive_iff]
-    intro x y me₁ me₂
-    obtain ⟨v | v, w | w⟩ := x
+    intro e₁ e₂ me₁ me₂
+    obtain ⟨v | v, w | w⟩ := e₁
     case inl.inl | inr.inr => simp at me₁
     all_goals
       obtain ⟨f, f₁, f₂⟩ := this _ _ me₁
-      obtain ⟨v' | v', w' | w'⟩ := y
+      obtain ⟨v' | v', w' | w'⟩ := e₂
       case inl.inl | inr.inr => simp at me₂
     all_goals
       obtain ⟨g, g₁, g₂⟩ := this _ _ me₂
