@@ -2,6 +2,7 @@ import Clementi.Common.Fin
 import Clementi.Common.Geometry
 import Clementi.Design.Defs
 import Clementi.Design.SteinerTriple
+import Clementi.Graph.HoffmanSingleton
 import Clementi.Graph.Transitive.Bouwer
 import Clementi.Graph.Transitive.BouwerHoltHom
 import Clementi.Graph.Transitive.Defs
