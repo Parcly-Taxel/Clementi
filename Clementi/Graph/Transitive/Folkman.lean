@@ -101,11 +101,8 @@ theorem isRegularOfDegree_folkmanGraph [DecidableEq A] (na : a ≠ 0) :
 
 end
 
-variable (rT : (r • T) a = a ∨ (r • T) a = -a)
-  (pT : ∀ i < r, i ≠ 0 → (i • T) a ≠ a) (nT : ∀ i < r, (i • T) a ≠ -a)
-
-include pT nT in
-theorem not_isVertexTransitive_folkmanGraph [r.AtLeastTwo] :
+theorem not_isVertexTransitive_folkmanGraph [r.AtLeastTwo]
+    (hT : ∀ i < r, (i • T) a ≠ -a ∧ (i ≠ 0 → (i • T) a ≠ a)) :
     ¬(folkmanGraph T a r).IsVertexTransitive := by
   by_contra vt
   obtain ⟨f, hf⟩ := vt.exists_iso (.inr (0, 0)) (.inl (0, 0))
@@ -179,6 +176,8 @@ def folkmanRhoM [NeZero r] (rT : (r • T) a = -a) : folkmanGraph T a r ≃g fol
         apply or_congr_right
         conv_rhs => rw [← T.injective.eq_iff, map_add, red₁ h, ← sub_eq_add_neg]
       · simp [red₂ h, ← map_add]
+
+variable (rT : (r • T) a = a ∨ (r • T) a = -a)
 
 include rT in
 lemma isEdgeTransitive_folkmanGraph_aux1 (v w : Fin r × A) (_ : NeZero r := v.1.neZero) :
@@ -311,6 +310,6 @@ theorem isEdgeTransitive_folkmanGraph20 : folkmanGraph20.IsEdgeTransitive :=
   isEdgeTransitive_folkmanGraph (by decide)
 
 theorem not_isVertexTransitive_folkmanGraph20 : ¬folkmanGraph20.IsVertexTransitive :=
-  not_isVertexTransitive_folkmanGraph (by decide) (by decide)
+  not_isVertexTransitive_folkmanGraph (by decide)
 
 end SimpleGraph

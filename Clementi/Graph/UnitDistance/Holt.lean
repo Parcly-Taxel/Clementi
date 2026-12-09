@@ -9,6 +9,7 @@ public import Clementi.Common.Geometry
 public import Clementi.Graph.Transitive.Holt
 public import Mathlib.Combinatorics.SimpleGraph.UnitDistance.Basic
 
+meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Division
 meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Pi
 import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Tactic
 
@@ -18,7 +19,7 @@ import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Tactic
 I discovered this embedding (which has no vertices lying on non-incident edges) in April 2021:
 https://github.com/Parcly-Taxel/Shibuya/commit/9fef98b849656d219d103ca955735b266169e666
 
-Let `c = ³√3`, `t x = 2 cos(xπ/9)` and `f x = ((2/c-1) + (c-2/c)(t x) + (1-1/c)(t x)^2) / 3`.
+Let `c = ³√3`, `t x = 2 cos(xπ/9)` and `f x = ((1-1/c)(t x)^2 + (c-2/c)(t x) + (2/c-1)) / 3`.
 Let `r₀ = √(f 8) = 0.674645...`, `r₁ = √(f 4) = 0.384270...` and `r₂ = √(f 2) = 0.630229...`;
 `t 2, t 4, t 8` are the three roots of `x^3 - 3x + 1`. Then `(0, 0), (0, 1), (0, 2)` in
 `holtGraph` are placed at `(r₀, 0), (-r₁, 0), (-r₂, 0)` respectively.
@@ -40,7 +41,7 @@ abbrev c : ℝ := 3 ^ (3⁻¹ : ℝ)
 
 /-- A closed-form expression that gives the squared x-coordinates of the embedding's points
 on the x-axis when `t = 2 cos({2,4,8}π / 9)`. -/
-def f (t : ℝ) : ℝ := ((1 - c⁻¹) * t ^ 2 + (c - 2 * c⁻¹) * t + (2 * c⁻¹ - 1)) / 3
+def f (t : ℝ) : ℝ := ((1 - c⁻¹) * t ^ 2 + (c - 2 / c) * t + (2 / c - 1)) / 3
 
 /-- The base function of the Holt graph's unit-distance embedding. -/
 def udMap : Fin 9 × Fin 3 → E2
@@ -49,10 +50,7 @@ def udMap : Fin 9 × Fin 3 → E2
 
 /-! ### `udMap` is injective
 
-TODO: when `dyadic_interval` can handle
-* division (https://github.com/leanprover-community/mathlib4/pull/46311)
-* rpow (https://github.com/leanprover-community/mathlib4/pull/45432)
-use it more. -/
+TODO: when `dyadic_interval` can handle rpow (https://github.com/leanprover-community/mathlib4/pull/45432), use it more. -/
 
 section Injective
 
@@ -60,12 +58,6 @@ lemma c_bound : c ∈ Set.Ioo 1.44224957 1.44224958 := by
   rw [Set.mem_Ioo]
   conv_lhs => rw [← (show Odd 3 by lia).pow_lt_pow, c_equation]
   conv_rhs => rw [← (show Odd 3 by lia).pow_lt_pow, c_equation]
-  norm_num
-
-lemma c_inv_bound : c⁻¹ ∈ Set.Ioo 0.69336127 0.69336128 := by
-  rw [Set.mem_Ioo]
-  conv_lhs => rw [← (show Odd 3 by lia).pow_lt_pow, inv_pow, c_equation]
-  conv_rhs => rw [← (show Odd 3 by lia).pow_lt_pow, inv_pow, c_equation]
   norm_num
 
 lemma zeta9_decomp {t : ℝ} :
@@ -77,40 +69,19 @@ lemma zeta9_decomp {t : ℝ} :
   rw [show 3 * (2 * π / 9) = π - π / 3 by ring, cos_pi_sub, cos_pi_div_three] at ha
   grind
 
-lemma two_mul_cos2p9_bound : 2 * cos (2 * π / 9) ∈ Set.Ioo 1.53208888 1.53208889 := by
-  rw [mul_div_right_comm, show (2 / 9 : ℝ) = (2 / 9 : ℚ) by simp]
-  dyadic_interval [prec := 30]
-
-lemma two_mul_cos4p9_bound : 2 * cos (4 * π / 9) ∈ Set.Ioo 0.34729635 0.34729636 := by
-  rw [mul_div_right_comm, show (4 / 9 : ℝ) = (4 / 9 : ℚ) by simp]
-  dyadic_interval [prec := 30]
-
-lemma two_mul_cos8p9_bound : 2 * cos (8 * π / 9) ∈ Set.Ioo (-1.87938525) (-1.87938524) := by
-  rw [mul_div_right_comm, show (8 / 9 : ℝ) = (8 / 9 : ℚ) by simp]
-  dyadic_interval [prec := 40]
-
-theorem f8_bound : f (2 * cos (8 * π / 9)) ∈ Set.Ioo 0.4551470 0.4551471 := by
-  rw [f, div_eq_mul_inv, show (3⁻¹ : ℝ) = (3⁻¹ : ℚ) by simp]
+lemma f8_bound : f (2 * cos (8 * π / 9)) ∈ Set.Ioo 0.4551470 0.4551471 := by
+  rw [f]
   have bc := c_bound
-  have bd := c_inv_bound
-  have bt := two_mul_cos8p9_bound
-  generalize 2 * cos (8 * π / 9) = t at bt ⊢
   dyadic_interval [prec := 30]
 
-theorem f4_bound : f (2 * cos (4 * π / 9)) ∈ Set.Ioo 0.1476640 0.1476641 := by
-  rw [f, div_eq_mul_inv, show (3⁻¹ : ℝ) = (3⁻¹ : ℚ) by simp]
+lemma f4_bound : f (2 * cos (4 * π / 9)) ∈ Set.Ioo 0.1476640 0.1476641 := by
+  rw [f]
   have bc := c_bound
-  have bd := c_inv_bound
-  have bt := two_mul_cos4p9_bound
-  generalize 2 * cos (4 * π / 9) = t at bt ⊢
   dyadic_interval [prec := 30]
 
-theorem f2_bound : f (2 * cos (2 * π / 9)) ∈ Set.Ioo 0.3971889 0.3971890 := by
-  rw [f, div_eq_mul_inv, show (3⁻¹ : ℝ) = (3⁻¹ : ℚ) by simp]
+lemma f2_bound : f (2 * cos (2 * π / 9)) ∈ Set.Ioo 0.3971889 0.3971890 := by
+  rw [f]
   have bc := c_bound
-  have bd := c_inv_bound
-  have bt := two_mul_cos2p9_bound
-  generalize 2 * cos (2 * π / 9) = t at bt ⊢
   dyadic_interval [prec := 30]
 
 lemma f_pos (b : Fin 3) : 0 < f (2 * cos (![8, 4, 2] b * π / 9)) := by
@@ -183,7 +154,8 @@ theorem dist_udMap_00_12 : dist (udMap (0, 0)) (udMap (1, 2)) = 1 := by
   obtain ⟨lb8, ub8⟩ := f8_bound
   obtain ⟨lb2, ub2⟩ := f2_bound
   iterate 2 rw [sq_sqrt (by positivity)]
-  rw [cos_two_pi_sub, ← sq_eq_sq₀ (by linarith) (by positivity [two_mul_cos4p9_bound.1])]
+  have pc : 0 < 2 * cos (4 * π / 9) := by dyadic_interval [prec := 10]
+  rw [cos_two_pi_sub, ← sq_eq_sq₀ (by linarith) (by positivity)]
   iterate 2 rw [mul_pow, sq_sqrt (by positivity)]
   set t := 2 * cos (8 * π / 9)
   have et₁ : (2 * cos (4 * π / 9)) ^ 2 = t + 2 := by
@@ -204,7 +176,8 @@ theorem dist_udMap_01_10 : dist (udMap (0, 1)) (udMap (1, 0)) = 1 := by
   obtain ⟨lb4, ub4⟩ := f4_bound
   obtain ⟨lb8, ub8⟩ := f8_bound
   iterate 2 rw [sq_sqrt (by positivity)]
-  rw [← sq_eq_sq₀ (by linarith) (by positivity [two_mul_cos2p9_bound.1])]
+  have pc : 0 < 2 * cos (2 * π / 9) := by dyadic_interval
+  rw [← sq_eq_sq₀ (by linarith) (by positivity)]
   iterate 2 rw [mul_pow, sq_sqrt (by positivity)]
   set t := 2 * cos (4 * π / 9)
   have et₁ : (2 * cos (2 * π / 9)) ^ 2 = t + 2 := by
@@ -224,7 +197,8 @@ theorem dist_udMap_02_11 : dist (udMap (0, 2)) (udMap (1, 1)) = 1 := by
   obtain ⟨lb2, ub2⟩ := f2_bound
   obtain ⟨lb4, ub4⟩ := f4_bound
   iterate 2 rw [sq_sqrt (by positivity)]
-  rw [← sq_eq_sq₀ (by linarith) (by positivity [lt_neg.mp two_mul_cos8p9_bound.2])]
+  have pc : 0 < -(2 * cos (8 * π / 9)) := by dyadic_interval [prec := 10]
+  rw [← sq_eq_sq₀ (by linarith) (by positivity)]
   iterate 2 rw [mul_pow, sq_sqrt (by positivity)]
   set t := 2 * cos (2 * π / 9)
   have et₁ : (-(2 * cos (8 * π / 9))) ^ 2 = t + 2 := by
