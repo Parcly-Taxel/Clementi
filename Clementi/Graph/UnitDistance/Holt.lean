@@ -9,6 +9,7 @@ public import Clementi.Common.Geometry
 public import Clementi.Graph.Transitive.Holt
 public import Mathlib.Combinatorics.SimpleGraph.UnitDistance.Basic
 
+meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Pi
 meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Sqrt
 import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Tactic
 
@@ -52,7 +53,6 @@ def udMap : Fin 9 × Fin 3 → E2
 TODO: when `dyadic_interval` can handle
 * division (https://github.com/leanprover-community/mathlib4/pull/46311)
 * rpow (https://github.com/leanprover-community/mathlib4/pull/45432)
-* cosine (https://github.com/leanprover-community/mathlib4/pull/46628)
 use it more. -/
 
 section Injective
@@ -79,48 +79,16 @@ lemma zeta9_decomp {t : ℝ} :
   grind
 
 lemma two_mul_cos2p9_bound : 2 * cos (2 * π / 9) ∈ Set.Ioo 1.53208888 1.53208889 := by
-  obtain ⟨t, mt, ht⟩ : ∃ t ∈ Set.Ioo (1.53208888 : ℝ) 1.53208889, t ^ 3 - 3 * t + 1 = 0 :=
-    intermediate_value_Ioo (by norm_num) (by fun_prop) (by norm_num)
-  convert ← mt
-  simp_rw [zeta9_decomp, mul_eq_zero, sub_eq_zero] at ht
-  have n₁ : t ≠ 2 * cos (8 * π / 9) := by
-    contrapose mt with rfl
-    have := (8 * π / 9).cos_neg_of_pi_div_two_lt_of_lt (by grind [pi_pos]) (by grind [pi_pos])
-    exact Set.notMem_Ioo_of_le (by linarith)
-  have n₂ : t ≠ 2 * cos (4 * π / 9) := by
-    contrapose mt with rfl
-    have := cos_lt_cos_of_nonneg_of_le_pi (by positivity) (by grind [pi_pos])
-      (show π / 3 < 4 * π / 9 by grind [pi_pos])
-    rw [cos_pi_div_three] at this
-    exact Set.notMem_Ioo_of_le (by linarith)
-  exact (ht.resolve_right n₁).resolve_right n₂
+  rw [mul_div_right_comm, show (2 / 9 : ℝ) = (2 / 9 : ℚ) by simp]
+  dyadic_interval [prec := 30]
 
 lemma two_mul_cos4p9_bound : 2 * cos (4 * π / 9) ∈ Set.Ioo 0.34729635 0.34729636 := by
-  obtain ⟨t, mt, ht⟩ : ∃ t ∈ Set.Ioo (0.34729635 : ℝ) 0.34729636, t ^ 3 - 3 * t + 1 = 0 :=
-    intermediate_value_Ioo' (by norm_num) (by fun_prop) (by norm_num)
-  convert ← mt
-  simp_rw [zeta9_decomp, mul_eq_zero, sub_eq_zero] at ht
-  have n₁ : t ≠ 2 * cos (8 * π / 9) := by
-    contrapose mt with rfl
-    have := (8 * π / 9).cos_neg_of_pi_div_two_lt_of_lt (by grind [pi_pos]) (by grind [pi_pos])
-    exact Set.notMem_Ioo_of_le (by linarith)
-  have n₂ : t ≠ 2 * cos (2 * π / 9) := by
-    contrapose mt with rfl
-    exact Set.notMem_Ioo_of_ge (by linarith [two_mul_cos2p9_bound.1])
-  exact (ht.resolve_right n₁).resolve_left n₂
+  rw [mul_div_right_comm, show (4 / 9 : ℝ) = (4 / 9 : ℚ) by simp]
+  dyadic_interval [prec := 30]
 
 lemma two_mul_cos8p9_bound : 2 * cos (8 * π / 9) ∈ Set.Ioo (-1.87938525) (-1.87938524) := by
-  obtain ⟨t, mt, ht⟩ : ∃ t ∈ Set.Ioo (-1.87938525 : ℝ) (-1.87938524), t ^ 3 - 3 * t + 1 = 0 :=
-    intermediate_value_Ioo (by norm_num) (by fun_prop) (by norm_num)
-  convert ← mt
-  simp_rw [zeta9_decomp, mul_eq_zero, sub_eq_zero, or_assoc] at ht
-  have n₁ : t ≠ 2 * cos (2 * π / 9) := by
-    contrapose mt with rfl
-    exact Set.notMem_Ioo_of_ge (by linarith [two_mul_cos2p9_bound.1])
-  have n₂ : t ≠ 2 * cos (4 * π / 9) := by
-    contrapose mt with rfl
-    exact Set.notMem_Ioo_of_ge (by linarith [two_mul_cos4p9_bound.1])
-  exact (ht.resolve_left n₁).resolve_left n₂
+  rw [mul_div_right_comm, show (8 / 9 : ℝ) = (8 / 9 : ℚ) by simp]
+  dyadic_interval [prec := 40]
 
 theorem f8_bound : f (2 * cos (8 * π / 9)) ∈ Set.Ioo 0.4551470 0.4551471 := by
   rw [f, div_eq_mul_inv, show (3⁻¹ : ℝ) = (3⁻¹ : ℚ) by simp]
