@@ -10,7 +10,6 @@ public import Clementi.Graph.Transitive.Holt
 public import Mathlib.Combinatorics.SimpleGraph.UnitDistance.Basic
 
 meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Pi
-meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Sqrt
 import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Tactic
 
 /-!
@@ -98,20 +97,12 @@ theorem f8_bound : f (2 * cos (8 * π / 9)) ∈ Set.Ioo 0.4551470 0.4551471 := b
   generalize 2 * cos (8 * π / 9) = t at bt ⊢
   dyadic_interval [prec := 30]
 
-theorem rf8_bound : √(f (2 * cos (8 * π / 9))) ∈ Set.Ioo 0.674645 0.674646 := by
-  have := f8_bound
-  dyadic_interval [prec := 30]
-
 theorem f4_bound : f (2 * cos (4 * π / 9)) ∈ Set.Ioo 0.1476640 0.1476641 := by
   rw [f, div_eq_mul_inv, show (3⁻¹ : ℝ) = (3⁻¹ : ℚ) by simp]
   have bc := c_bound
   have bd := c_inv_bound
   have bt := two_mul_cos4p9_bound
   generalize 2 * cos (4 * π / 9) = t at bt ⊢
-  dyadic_interval [prec := 30]
-
-theorem rf4_bound : √(f (2 * cos (4 * π / 9))) ∈ Set.Ioo 0.384270 0.384271 := by
-  have := f4_bound
   dyadic_interval [prec := 30]
 
 theorem f2_bound : f (2 * cos (2 * π / 9)) ∈ Set.Ioo 0.3971889 0.3971890 := by
@@ -122,27 +113,24 @@ theorem f2_bound : f (2 * cos (2 * π / 9)) ∈ Set.Ioo 0.3971889 0.3971890 := b
   generalize 2 * cos (2 * π / 9) = t at bt ⊢
   dyadic_interval [prec := 30]
 
-theorem rf2_bound : √(f (2 * cos (2 * π / 9))) ∈ Set.Ioo 0.630229 0.630230 := by
-  have := f2_bound
-  dyadic_interval [prec := 30]
-
-lemma injective_sqrt_f : (fun b ↦ √(f (2 * cos (![8, 4, 2] b * π / 9)))).Injective := by
-  by_contra con
-  rw [Function.not_injective_iff] at con
-  obtain ⟨b₁, b₂, e, hn⟩ := con
-  wlog lb : b₁ < b₂ generalizing b₁ b₂
-  · exact this _ _ e.symm hn.symm (by lia)
-  obtain ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ :
-      b₁ = 0 ∧ b₂ = 1 ∨ b₁ = 0 ∧ b₂ = 2 ∨ b₁ = 1 ∧ b₂ = 2 := by lia
-  · exact (Set.Ioo_disjoint_Ioo.mpr (by norm_num)).notMem_of_mem_left rf8_bound (e ▸ rf4_bound)
-  · exact (Set.Ioo_disjoint_Ioo.mpr (by norm_num)).notMem_of_mem_left rf8_bound (e ▸ rf2_bound)
-  · exact (Set.Ioo_disjoint_Ioo.mpr (by norm_num)).notMem_of_mem_left rf4_bound (e ▸ rf2_bound)
-
 lemma f_pos (b : Fin 3) : 0 < f (2 * cos (![8, 4, 2] b * π / 9)) := by
   fin_cases b <;> simp only [Fin.reduceFinMk, Matrix.cons_val]
   · positivity [f8_bound.1]
   · positivity [f4_bound.1]
   · positivity [f2_bound.1]
+
+lemma injective_sqrt_f : (fun b ↦ √(f (2 * cos (![8, 4, 2] b * π / 9)))).Injective := by
+  by_contra con
+  simp only [Function.not_injective_iff, sqrt_inj, (f_pos _).le] at con
+  obtain ⟨b₁, b₂, e, hn⟩ := con
+  wlog lb : b₁ < b₂ generalizing b₁ b₂
+  · exact this _ _ e.symm hn.symm (by lia)
+  obtain ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ :
+      b₁ = 0 ∧ b₂ = 1 ∨ b₁ = 0 ∧ b₂ = 2 ∨ b₁ = 1 ∧ b₂ = 2 := by lia
+  all_goals simp only [Matrix.cons_val] at e
+  · linarith [f4_bound.2, f8_bound.1]
+  · linarith [f2_bound.2, f8_bound.1]
+  · linarith [f4_bound.2, f2_bound.1]
 
 lemma sign_mul_sqrt_f_ne_zero {b : Fin 3} :
     ![1, -1, -1] b * √(f (2 * cos (![8, 4, 2] b * π / 9))) ≠ 0 :=
