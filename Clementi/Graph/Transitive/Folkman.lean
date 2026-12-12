@@ -13,6 +13,10 @@ public import Clementi.Graph.Transitive.Defs
 Jon Folkman, "Regular line-symmetric graphs",
 _Journal of Combinatorial Theory_ **3** (3), pp. 215–232, 1967.
 doi:[10.1016/S0021-9800(67)80069-3](https://doi.org/10.1016/S0021-9800(67)80069-3)
+
+## LLM usage
+
+Codex was used to fill in the proof fields of `folkmanRhoN`.
 -/
 
 public section
@@ -156,15 +160,16 @@ def folkmanEta : folkmanGraph T a r ≃g folkmanGraph T a r where
 @[simp] lemma folkmanEta_apply_inr {w : Fin r × A} :
     folkmanEta T a r (.inr w) = .inr (w.1, -w.2) := by simp [folkmanEta]
 
-private lemma smul_symm_smul_apply {n : ℕ} {a : A} : (n • T.symm) ((n • T) a) = a := by
-  rw [← AddAut.add_apply, nsmul_add_nsmul_eq_zero _ (by simp [add_eq_zero_iff_neg_eq]),
-    AddAut.zero_apply]
+private lemma nsmul_nsmul_symm_apply {m n : ℕ} (h : m ≤ n) :
+    (n • T) ((m • T.symm) a) = ((n - m) • T) a := by
+  nth_rw 1 [← Nat.sub_add_cancel h, add_nsmul, ← AddAut.add_apply, add_assoc,
+    nsmul_add_nsmul_eq_zero _ (by simp [add_eq_zero_iff_neg_eq']), add_zero]
 
-private lemma smul_smul_symm_apply {n : ℕ} {a : A} : (n • T) ((n • T.symm) a) = a := by
-  rw [← AddAut.add_apply, nsmul_add_nsmul_eq_zero _ (by simp [add_eq_zero_iff_neg_eq']),
-    AddAut.zero_apply]
+private lemma nsmul_symm_nsmul_apply {m n : ℕ} (h : m ≤ n) :
+    (n • T.symm) ((m • T) a) = ((n - m) • T.symm) a :=
+  nsmul_nsmul_symm_apply h
 
-private lemma nsmul_eq_mod_nsmul_apply (n : ℕ) {a : A} (rT : (r • T) a = a) :
+private lemma nsmul_eq_mod_nsmul_apply (n : ℕ) (rT : (r • T) a = a) :
     (n • T) a = ((n % r) • T) a := by
   nth_rw 1 [← n.mod_add_div r]
   induction n / r with
@@ -179,8 +184,8 @@ def folkmanRhoP (rT : (r • T) a = a) (i : Fin r) : folkmanGraph T a r ≃g fol
   invFun
   | .inl v => .inl (v.1 - i, (i.val • T.symm) v.2)
   | .inr w => .inr (w.1, (i.val • T.symm) w.2)
-  left_inv x := by have := i.neZero; cases x <;> simp [smul_symm_smul_apply]
-  right_inv x := by have := i.neZero; cases x <;> simp [smul_smul_symm_apply]
+  left_inv x := by have := i.neZero; cases x <;> simp [nsmul_symm_nsmul_apply]
+  right_inv x := by have := i.neZero; cases x <;> simp [nsmul_nsmul_symm_apply]
   map_rel_iff' := by
     have rearr j : ((j + i).val • T) a = (i.val • T) ((j.val • T) a) := by
       rw [← AddAut.add_apply, ← add_nsmul, nsmul_eq_mod_nsmul_apply (i.val + j.val) rT,
@@ -200,21 +205,34 @@ variable (T a) in
 def folkmanNI (i : Fin r) (v : Fin r × A) : Fin r × A :=
   (v.1 - i, (i.val • T.symm) v.2 + if v.1 < i then ((i - v.1).val • T.symm) a else 0)
 
+private lemma nsmul_add_apply_eq_ite (i j : Fin r) (rT : (r • T) a = -a) :
+    ((j + i).val • T) a =
+    if j + i < i then -(i.val • T) ((j.val • T) a) else (i.val • T) ((j.val • T) a) := by
+  have jai := j.val_add_eq_ite i
+  rw [← AddAut.add_apply, ← add_nsmul]
+  split_ifs with h
+  · simp [show i.val + j.val = (j + i).val + r by lia, add_nsmul, rT]
+  · rw [show i.val + j.val = (j + i).val by lia]
+
 lemma folkmanNI_folkmanNF {v : Fin r × A} {i : Fin r} :
     folkmanNI T a i (folkmanNF T a i v) = v := by
   have := i.neZero
-  simp only [folkmanNI, folkmanNF, add_sub_cancel_right, map_sub, smul_symm_smul_apply,
-    sub_add_cancel_right]
+  simp only [folkmanNI, folkmanNF, sub_add_cancel_right, map_sub, Std.le_refl,
+    nsmul_symm_nsmul_apply]
   split_ifs with h
-  · sorry
+  · have l₁ : (i.val • T.symm) (((i + v.1).val • T) a) = ((i.val - (i + v.1).val) • T.symm) a :=
+      nsmul_symm_nsmul_apply (by lia)
+    have l₂ : (-v.1).val = i.val - (i + v.1).val := by simpa [add_comm] using Fin.sub_val_of_le h.le
+    simp [*]
   · simp
 
 lemma folkmanNF_folkmanNI {v : Fin r × A} {i : Fin r} :
     folkmanNF T a i (folkmanNI T a i v) = v := by
   have := i.neZero
-  simp only [folkmanNF, folkmanNI, sub_add_cancel, map_add, smul_smul_symm_apply, add_sub_cancel]
+  simp only [folkmanNF, folkmanNI, sub_add_cancel, map_add, Std.le_refl, nsmul_nsmul_symm_apply]
   split_ifs with h
-  · sorry
+  · rw [nsmul_nsmul_symm_apply (by simp [h.le])]
+    simp [Nat.sub_sub_self h.le, Fin.sub_val_of_le h.le]
   · simp
 
 /-- The automorphism `ρ` in Folkman when `(r • T) a = -a`. -/
@@ -228,18 +246,21 @@ def folkmanRhoN (rT : (r • T) a = -a) (i : Fin r) : folkmanGraph T a r ≃g fo
   left_inv x := by
     cases x
     · simp [folkmanNI_folkmanNF]
-    · simp [smul_symm_smul_apply]
+    · simp [nsmul_symm_nsmul_apply]
   right_inv x := by
     cases x
     · simp [folkmanNF_folkmanNI]
-    · simp [smul_smul_symm_apply]
+    · simp [nsmul_nsmul_symm_apply]
   map_rel_iff' := by
     rintro (v | w) (v | w)
     case inl.inl | inr.inr => simp
-    · simp only [folkmanNF, Equiv.coe_fn_mk, folkmanGraph_adj_inl_inr]
-      sorry
-    · simp only [folkmanNF, Equiv.coe_fn_mk, folkmanGraph_adj_inr_inl]
-      sorry
+    all_goals
+      simp only [folkmanNF, Equiv.coe_fn_mk, folkmanGraph_adj_inl_inr, folkmanGraph_adj_inr_inl,
+        add_comm i v.1, nsmul_add_apply_eq_ite i v.1 rT]
+      split_ifs
+      · rw [sub_neg_eq_add, add_neg_cancel_right]
+        simp [← map_add, or_comm]
+      · simp [← map_add]
 
 theorem isEdgeTransitive_folkmanGraph (rT : (r • T) a = a ∨ (r • T) a = -a) :
     (folkmanGraph T a r).IsEdgeTransitive := by
