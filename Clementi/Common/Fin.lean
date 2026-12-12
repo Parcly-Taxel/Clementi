@@ -21,16 +21,6 @@ namespace Fin
 
 variable {n : ℕ}
 
-lemma add_one_eq_zero_iff {i : Fin n} (_ : NeZero n := i.neZero) : i + 1 = 0 ↔ i.val + 1 = n := by
-  rw [← val_inj, val_zero, val_add]
-  obtain h | h : i.val + 1 < n ∨ i.val + 1 = n := by lia
-  · simp [Nat.mod_eq_of_lt h, h.ne]
-  · simp [h]
-
-lemma add_one_ne_zero_iff {i : Fin n} (_ : NeZero n := i.neZero) : i + 1 ≠ 0 ↔ i.val + 1 < n := by
-  rw [← not_iff_not, not_ne_iff, add_one_eq_zero_iff]
-  lia
-
 /-- Multiplication by two is injective in `Fin n` with **odd** `n`. -/
 lemma add_self_inj_of_odd {x y : Fin (2 * n + 1)} (h : x + x = y + y) : x = y := by
   simp only [← val_inj, val_add, ← two_mul] at h

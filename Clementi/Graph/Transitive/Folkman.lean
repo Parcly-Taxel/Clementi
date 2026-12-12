@@ -5,7 +5,6 @@ Authors: Jeremy Tan
 -/
 module
 
-public import Clementi.Common.Fin
 public import Clementi.Graph.Transitive.Defs
 
 /-!
@@ -128,8 +127,8 @@ def folkmanST (i : Fin r) (c : A) : folkmanGraph T a r ≃g folkmanGraph T a r w
   invFun
   | .inl v => .inl (v.1, v.2 - c)
   | .inr w => .inr (w.1 - i, w.2 - c)
-  left_inv x := by have _ := i.neZero; cases x <;> simp
-  right_inv x := by have _ := i.neZero; cases x <;> simp
+  left_inv x := by have := i.neZero; cases x <;> simp
+  right_inv x := by have := i.neZero; cases x <;> simp
   map_rel_iff' := by grind
 
 @[simp] lemma folkmanST_apply_inl {i : Fin r} {c : A} {v : Fin r × A} :
@@ -151,58 +150,99 @@ def folkmanEta : folkmanGraph T a r ≃g folkmanGraph T a r where
   right_inv x := by cases x <;> simp
   map_rel_iff' := by grind
 
+@[simp] lemma folkmanEta_apply_inl {v : Fin r × A} :
+    folkmanEta T a r (.inl v) = .inl (v.1, -(v.2 + (v.1.val • T) a)) := by simp [folkmanEta]
+
+@[simp] lemma folkmanEta_apply_inr {w : Fin r × A} :
+    folkmanEta T a r (.inr w) = .inr (w.1, -w.2) := by simp [folkmanEta]
+
+private lemma smul_symm_smul_apply {n : ℕ} {a : A} : (n • T.symm) ((n • T) a) = a := by
+  rw [← AddAut.add_apply, nsmul_add_nsmul_eq_zero _ (by simp [add_eq_zero_iff_neg_eq]),
+    AddAut.zero_apply]
+
+private lemma smul_smul_symm_apply {n : ℕ} {a : A} : (n • T) ((n • T.symm) a) = a := by
+  rw [← AddAut.add_apply, nsmul_add_nsmul_eq_zero _ (by simp [add_eq_zero_iff_neg_eq']),
+    AddAut.zero_apply]
+
+private lemma nsmul_eq_mod_nsmul_apply (n : ℕ) {a : A} (rT : (r • T) a = a) :
+    (n • T) a = ((n % r) • T) a := by
+  nth_rw 1 [← n.mod_add_div r]
+  induction n / r with
+  | zero => simp
+  | succ => rwa [mul_add_one, ← add_assoc, add_nsmul, AddAut.add_apply, rT]
+
 /-- The automorphism `ρ` in Folkman when `(r • T) a = a`. -/
-def folkmanRhoP [NeZero r] (rT : (r • T) a = a) : folkmanGraph T a r ≃g folkmanGraph T a r where
+def folkmanRhoP (rT : (r • T) a = a) (i : Fin r) : folkmanGraph T a r ≃g folkmanGraph T a r where
   toFun
-  | .inl v => .inl (v.1 + 1, T v.2)
-  | .inr w => .inr (w.1, T w.2)
+  | .inl v => .inl (v.1 + i, (i.val • T) v.2)
+  | .inr w => .inr (w.1, (i.val • T) w.2)
   invFun
-  | .inl v => .inl (v.1 - 1, T.symm v.2)
-  | .inr w => .inr (w.1, T.symm w.2)
-  left_inv x := by cases x <;> simp
-  right_inv x := by cases x <;> simp
-  map_rel_iff' {x y} := by
-    have red (i : Fin r) : ((i + 1).val • T) a = T ((i.val • T) a) := by
-      rw [← AddAut.add_apply, ← succ_nsmul']
-      obtain h | h : i.val + 1 < r ∨ i.val + 1 = r := by lia
-      · rw [Fin.val_add_one_of_lt' h]
-      · simp [h, rT, Fin.val_add]
-    obtain v | w := x <;> obtain v' | w' := y
+  | .inl v => .inl (v.1 - i, (i.val • T.symm) v.2)
+  | .inr w => .inr (w.1, (i.val • T.symm) w.2)
+  left_inv x := by have := i.neZero; cases x <;> simp [smul_symm_smul_apply]
+  right_inv x := by have := i.neZero; cases x <;> simp [smul_smul_symm_apply]
+  map_rel_iff' := by
+    have rearr j : ((j + i).val • T) a = (i.val • T) ((j.val • T) a) := by
+      rw [← AddAut.add_apply, ← add_nsmul, nsmul_eq_mod_nsmul_apply (i.val + j.val) rT,
+        ← Fin.val_add, add_comm]
+    rintro (v | w) (v | w)
     case inl.inl | inr.inr => simp
-    all_goals simp [red, ← map_add]
+    all_goals simp only [Equiv.coe_fn_mk, folkmanGraph_adj_inl_inr, folkmanGraph_adj_inr_inl,
+      EmbeddingLike.apply_eq_iff_eq, rearr, ← AddEquiv.map_add]
+
+variable (T a) in
+/-- The forward function transforming `inl` vertices in `folkmanRhoN`. -/
+def folkmanMF (i : Fin r) (v : Fin r × A) : Fin r × A :=
+  (v.1 + i, (i.val • T) v.2 - if v.1 + i < i then ((i + v.1).val • T) a else 0)
+
+variable (T a) in
+/-- The inverse function transforming `inl` vertices in `folkmanRhoN`. -/
+def folkmanMI (i : Fin r) (v : Fin r × A) : Fin r × A :=
+  (v.1 - i, (i.val • T.symm) v.2 + if v.1 < i then ((i - v.1).val • T.symm) a else 0)
+
+lemma folkmanMI_folkmanMF {v : Fin r × A} {i : Fin r} :
+    folkmanMI T a i (folkmanMF T a i v) = v := by
+  have := i.neZero
+  simp only [folkmanMI, folkmanMF, add_sub_cancel_right, map_sub, smul_symm_smul_apply,
+    sub_add_cancel_right]
+  split_ifs with h
+  · sorry
+  · simp
+
+lemma folkmanMF_folkmanMI {v : Fin r × A} {i : Fin r} :
+    folkmanMF T a i (folkmanMI T a i v) = v := by
+  have := i.neZero
+  simp only [folkmanMF, folkmanMI, sub_add_cancel, map_add, smul_smul_symm_apply, add_sub_cancel]
+  split_ifs with h
+  · sorry
+  · simp
 
 /-- The automorphism `ρ` in Folkman when `(r • T) a = -a`. -/
-def folkmanRhoM [NeZero r] (rT : (r • T) a = -a) : folkmanGraph T a r ≃g folkmanGraph T a r where
+def folkmanRhoN (rT : (r • T) a = -a) (i : Fin r) : folkmanGraph T a r ≃g folkmanGraph T a r where
   toFun
-  | .inl v => .inl (v.1 + 1, T v.2 - if v.1 + 1 = 0 then a else 0)
-  | .inr w => .inr (w.1, T w.2)
+  | .inl v => .inl (folkmanMF T a i v)
+  | .inr w => .inr (w.1, (i.val • T) w.2)
   invFun
-  | .inl v => .inl (v.1 - 1, T.symm (v.2 + if v.1 = 0 then a else 0))
-  | .inr w => .inr (w.1, T.symm w.2)
-  left_inv x := by cases x <;> simp
-  right_inv x := by cases x <;> simp
-  map_rel_iff' {x y} := by
-    have red₁ {i : Fin r} (h : i + 1 = 0) : T ((i.val • T) a) = -a := by
-      rw [Fin.add_one_eq_zero_iff] at h
-      rw [← AddAut.add_apply, ← succ_nsmul', h, rT]
-    have red₂ {i : Fin r} (h : i + 1 ≠ 0) : ((i + 1).val • T) a = T ((i.val • T) a) := by
-      rw [Fin.add_one_ne_zero_iff] at h
-      rw [← AddAut.add_apply, ← succ_nsmul', Fin.val_add_one_of_lt' h]
-    obtain v | w := x <;> obtain v' | w' := y
+  | .inl v => .inl (folkmanMI T a i v)
+  | .inr w => .inr (w.1, (i.val • T.symm) w.2)
+  left_inv x := by
+    cases x
+    · simp [folkmanMI_folkmanMF]
+    · simp [smul_symm_smul_apply]
+  right_inv x := by
+    cases x
+    · simp [folkmanMF_folkmanMI]
+    · simp [smul_smul_symm_apply]
+  map_rel_iff' := by
+    rintro (v | w) (v | w)
     case inl.inl | inr.inr => simp
-    all_goals
-      simp only [Equiv.coe_fn_mk, folkmanGraph_adj_inl_inr, folkmanGraph_adj_inr_inl]
-      split_ifs with h
-      · rw [h, Fin.val_zero, zero_smul, AddAut.zero_apply, sub_add_cancel, T.injective.eq_iff,
-          or_comm]
-        apply or_congr_right
-        conv_rhs => rw [← T.injective.eq_iff, map_add, red₁ h, ← sub_eq_add_neg]
-      · simp [red₂ h, ← map_add]
+    · simp only [folkmanMF, Equiv.coe_fn_mk, folkmanGraph_adj_inl_inr]
+      sorry
+    · simp only [folkmanMF, Equiv.coe_fn_mk, folkmanGraph_adj_inr_inl]
+      sorry
 
-variable (rT : (r • T) a = a ∨ (r • T) a = -a)
-
-include rT in
-theorem isEdgeTransitive_folkmanGraph : (folkmanGraph T a r).IsEdgeTransitive := by
+theorem isEdgeTransitive_folkmanGraph (rT : (r • T) a = a ∨ (r • T) a = -a) :
+    (folkmanGraph T a r).IsEdgeTransitive := by
   obtain rfl | _ := eq_zero_or_neZero r
   · simp [isEdgeTransitive_iff]
   set G := folkmanGraph T a r
@@ -230,9 +270,17 @@ theorem isEdgeTransitive_folkmanGraph : (folkmanGraph T a r).IsEdgeTransitive :=
     simp_rw [g, folkmanST_apply_inl, folkmanST_apply_inr, add_neg_cancel] at adj
     obtain ⟨f, f0l, f0r⟩ := this _ adj
     exact ⟨f.trans (folkmanST T a r w.1 w.2), by simp [G, f0l, f0r]⟩
-  intro v hv
-  simp [G] at hv
-  sorry
+  suffices ∀ i, ∃ f : G ≃g G, f (.inl (0, 0)) = .inl (i, 0) ∧ f (.inr (0, 0)) = .inr (0, 0) by
+    rintro ⟨i, x⟩ (rfl | adj)
+    · exact this i
+    · rw [add_eq_zero_iff_eq_neg] at adj
+      subst x
+      obtain ⟨f, f0l, f0r⟩ := this i
+      exact ⟨f.trans (folkmanEta T a r), by simp [G, f0l, f0r]⟩
+  intro i
+  obtain rT | rT := rT
+  · exact ⟨folkmanRhoP rT i, by simp [folkmanRhoP]⟩
+  · exact ⟨folkmanRhoN rT i, by simp [folkmanRhoN, folkmanMF]⟩
 
 /-! ### "The" Folkman graph -/
 
