@@ -53,8 +53,8 @@ variable {v w : Fin r × A}
 instance [DecidableEq A] : DecidableRel (folkmanGraph T a r).Adj := fun x y ↦ by
   cases x <;> cases y
   · exact inferInstanceAs (Decidable False)
-  · simp only [folkmanGraph_adj_inl_inr]; infer_instance
-  · simp only [folkmanGraph_adj_inr_inl]; infer_instance
+  · rw [folkmanGraph_adj_inl_inr]; infer_instance
+  · rw [folkmanGraph_adj_inr_inl]; infer_instance
   · exact inferInstanceAs (Decidable False)
 
 lemma neighborSet_folkmanGraph_inl :
@@ -303,27 +303,52 @@ theorem isEdgeTransitive_folkmanGraph (rT : (r • T) a = a ∨ (r • T) a = -a
   · exact ⟨folkmanRhoP rT i, by simp [folkmanRhoP]⟩
   · exact ⟨folkmanRhoN rT i, by simp [folkmanRhoN, folkmanNF]⟩
 
-/-! ### "The" Folkman graph -/
+section Twenty
 
 /-- The `AddEquiv` on `Fin 5` used to define `folkmanGraph20`. -/
-def folkmanGraph20AddEquiv : Fin 5 ≃+ Fin 5 where
+def folkman20T : Fin 5 ≃+ Fin 5 where
   toFun := (2 * ·)
   invFun := (3 * ·)
   left_inv := by decide
   right_inv := by decide
   map_add' _ _ := mul_add ..
 
-/-- "The" Folkman graph on 20 vertices, the smallest semi-symmetric graph. -/
-abbrev folkmanGraph20 : SimpleGraph (Fin 2 × Fin 5 ⊕ Fin 2 × Fin 5) :=
-  folkmanGraph folkmanGraph20AddEquiv 2 2
+@[simp] lemma folkman20T_nsmul_apply_two {i : Fin 2} : (i.val • folkman20T) 2 = 2 * 2 ^ i.val := by
+  decide +revert
 
-theorem isRegularOfDegree_folkmanGraph20 : folkmanGraph20.IsRegularOfDegree 4 :=
-  isRegularOfDegree_folkmanGraph (by decide)
+/-- "The" Folkman graph on 20 vertices, the smallest semi-symmetric graph. -/
+def folkmanGraph20 : SimpleGraph (Fin 2 × Fin 5 ⊕ Fin 2 × Fin 5) := folkmanGraph folkman20T 2 2
+
+variable {v w : Fin 2 × Fin 5}
+
+@[simp] lemma folkmanGraph20_adj_inl_inl : ¬folkmanGraph20.Adj (.inl v) (.inl w) := id
+
+@[simp] lemma folkmanGraph20_adj_inl_inr :
+    folkmanGraph20.Adj (.inl v) (.inr w) ↔ v.2 = w.2 ∨ v.2 + 2 * 2 ^ v.1.val = w.2 := by
+  simp [folkmanGraph20]
+
+@[simp] lemma folkmanGraph20_adj_inr_inl :
+    folkmanGraph20.Adj (.inr w) (.inl v) ↔ v.2 = w.2 ∨ v.2 + 2 * 2 ^ v.1.val = w.2 := by
+  simp [folkmanGraph20]
+
+@[simp] lemma folkmanGraph20_adj_inr_inr : ¬folkmanGraph20.Adj (.inr v) (.inr w) := id
+
+instance : DecidableRel folkmanGraph20.Adj := fun x y ↦ by
+  cases x <;> cases y
+  · exact inferInstanceAs (Decidable False)
+  · rw [folkmanGraph20_adj_inl_inr]; infer_instance
+  · rw [folkmanGraph20_adj_inr_inl]; infer_instance
+  · exact inferInstanceAs (Decidable False)
+
+theorem isRegularOfDegree_folkmanGraph20 : folkmanGraph20.IsRegularOfDegree 4 := fun _ ↦ by
+  decide +revert
 
 theorem isEdgeTransitive_folkmanGraph20 : folkmanGraph20.IsEdgeTransitive :=
   isEdgeTransitive_folkmanGraph (by decide)
 
 theorem not_isVertexTransitive_folkmanGraph20 : ¬folkmanGraph20.IsVertexTransitive :=
   not_isVertexTransitive_folkmanGraph (by decide)
+
+end Twenty
 
 end SimpleGraph

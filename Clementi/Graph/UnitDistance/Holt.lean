@@ -48,7 +48,7 @@ def udMap : Fin 9 × Fin 3 → E2
   | (a, b) => rotate2D (2 * π / 9 * (a * 4 ^ b.val : Fin 9))
       !₂[![1, -1, -1] b * √(f (2 * cos (![8, 4, 2] b * π / 9))), 0]
 
-/-! ### `udMap` is injective
+/-! ## `udMap` is injective
 
 TODO: when `dyadic_interval` can handle rpow (https://github.com/leanprover-community/mathlib4/pull/45432), use it more. -/
 
@@ -136,7 +136,7 @@ theorem injective_udMap : udMap.Injective := fun (a₁, b) (a₂, b') e ↦ by
 
 end Injective
 
-/-! ### `udMap` places adjacent vertices at distance 1 -/
+/-! ## `udMap` places adjacent vertices at distance 1 -/
 
 section UnitDistance
 
