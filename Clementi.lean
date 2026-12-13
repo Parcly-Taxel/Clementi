@@ -4,6 +4,7 @@ import Clementi.Design.Defs
 import Clementi.Design.SteinerTriple
 import Clementi.Graph.Specific.HoffmanSingleton
 import Clementi.Graph.Specific.I
+import Clementi.Graph.Specific.Petersen
 import Clementi.Graph.Transitive.Bouwer
 import Clementi.Graph.Transitive.BouwerHoltHom
 import Clementi.Graph.Transitive.Defs

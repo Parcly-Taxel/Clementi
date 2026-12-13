@@ -101,7 +101,7 @@ def bouwerTau (i : Fin m) : bouwerGraph k m n ≃g bouwerGraph k m n where
   map_rel_iff' := by simp [bouwerTau_aux hmn]
 
 @[simp] lemma bouwerTau_apply {i a : Fin m} {v : Fin k → Fin n} :
-    bouwerTau hmn i (a, v) = (a + i, (2 ^ i.val * v ·)) := by simp [bouwerTau]
+    bouwerTau hmn i (a, v) = (a + i, (2 ^ i.val * v ·)) := (rfl)
 
 theorem isVertexTransitive_bouwerGraph : (bouwerGraph k m n).IsVertexTransitive :=
   .of_exists_iso_apply (0, 0) fun (a, v) ↦

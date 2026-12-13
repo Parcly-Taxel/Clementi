@@ -136,10 +136,10 @@ def folkmanST (i : Fin r) (c : A) : folkmanGraph T a r ≃g folkmanGraph T a r w
   map_rel_iff' := by grind
 
 @[simp] lemma folkmanST_apply_inl {i : Fin r} {c : A} {v : Fin r × A} :
-    folkmanST T a r i c (.inl v) = .inl (v.1, v.2 + c) := by simp [folkmanST]
+    folkmanST T a r i c (.inl v) = .inl (v.1, v.2 + c) := (rfl)
 
 @[simp] lemma folkmanST_apply_inr {i : Fin r} {c : A} {w : Fin r × A} :
-    folkmanST T a r i c (.inr w) = .inr (w.1 + i, w.2 + c) := by simp [folkmanST]
+    folkmanST T a r i c (.inr w) = .inr (w.1 + i, w.2 + c) := (rfl)
 
 variable (T a r) in
 /-- The automorphism `η` in Folkman. -/
@@ -155,10 +155,10 @@ def folkmanEta : folkmanGraph T a r ≃g folkmanGraph T a r where
   map_rel_iff' := by grind
 
 @[simp] lemma folkmanEta_apply_inl {v : Fin r × A} :
-    folkmanEta T a r (.inl v) = .inl (v.1, -(v.2 + (v.1.val • T) a)) := by simp [folkmanEta]
+    folkmanEta T a r (.inl v) = .inl (v.1, -(v.2 + (v.1.val • T) a)) := (rfl)
 
 @[simp] lemma folkmanEta_apply_inr {w : Fin r × A} :
-    folkmanEta T a r (.inr w) = .inr (w.1, -w.2) := by simp [folkmanEta]
+    folkmanEta T a r (.inr w) = .inr (w.1, -w.2) := (rfl)
 
 private lemma nsmul_nsmul_symm_apply {m n : ℕ} (h : m ≤ n) :
     (n • T) ((m • T.symm) a) = ((n - m) • T) a := by
