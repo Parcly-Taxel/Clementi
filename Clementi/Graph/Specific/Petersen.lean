@@ -7,8 +7,10 @@ module
 
 public import Clementi.Graph.Specific.I
 public import Mathlib.Combinatorics.SimpleGraph.Girth
+public import Mathlib.Combinatorics.SimpleGraph.LineGraph
 public import Mathlib.Combinatorics.SimpleGraph.StronglyRegular
 
+import Clementi.Graph.Colouring.Propagation
 import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
 
 /-!
@@ -86,5 +88,47 @@ theorem chromaticNumber_petersenGraph : petersenGraph.chromaticNumber = 3 := by
     .ofSupport [(0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (0, 0)] (by simp) (by simp)
   have c : petersenGraph.Colorable 3 := ⟨petersenGraph3Col⟩
   exact le_antisymm c.chromaticNumber_le (p.three_le_chromaticNumber_of_odd_loop (by decide))
+
+/-- The Petersen graph's edges cannot be 3-coloured.
+
+Suppose they could. By `Coloring.exists_of_cycleGraph_five_three` we may assume without loss of
+generality that `s((0, a), (0, a + 1))` has colour `0,1,2,1,2` for `a = 0,1,2,3,4` respectively.
+This forces `s((0, 0), (1, 0)) → 1`, `s((0, 2), (1, 2)) → 0`, `s((0, 3), (1, 3)) → 0` and
+`s((1, 0), (1, 3)) → 2`, after which `s((1, 0), (1, 2))` is incident to edges of all three colours
+and we have a contradiction. -/
+theorem not_colorable_three_lineGraph_petersenGraph : ¬petersenGraph.lineGraph.Colorable 3 := by
+  let pent : cycleGraph 5 →g petersenGraph.lineGraph :=
+    ⟨fun i ↦ ⟨s((0, i), (0, i + 1)), by simp⟩, fun {i j} adj ↦ by
+      suffices (i ≠ j ∧ (i = j + 1 → i + 1 ≠ j)) ∧ ((i = j ∨ i = j + 1) ∨ i + 1 = j ∨ i = j) by
+        simpa [lineGraph_adj_iff_exists]
+      lia [cycleGraph_adj]⟩
+  rintro ⟨C⟩
+  obtain ⟨a, p, C0, C1, C2, C3, C4⟩ := (C.comap pent).exists_of_cycleGraph_five_three
+  simp only [RelHom.comp_apply, RelHom.coeFn_mk, pent] at C0 C1 C2 C3 C4
+  have C0' : C ⟨s((0, a), (1, a)), by simp⟩ = p 1 := by
+    refine C.propagate_unit _ _ fun b nb ↦ ?_
+    obtain rfl | rfl : b = p 0 ∨ b = p 2 := by lia [Equiv.apply_eq_iff_eq]
+    · exact ⟨_, by simp [lineGraph_adj_iff_exists], C0⟩
+    · exact ⟨_, by simp [lineGraph_adj_iff_exists, add_assoc], C4⟩
+  have C2' : C ⟨s((0, a + 2), (1, a + 2)), by simp⟩ = p 0 := by
+    refine C.propagate_unit _ _ fun b nb ↦ ?_
+    obtain rfl | rfl : b = p 1 ∨ b = p 2 := by lia [Equiv.apply_eq_iff_eq]
+    · exact ⟨_, by simp [lineGraph_adj_iff_exists, add_assoc], C1⟩
+    · exact ⟨_, by simp [lineGraph_adj_iff_exists], C2⟩
+  have C3' : C ⟨s((0, a + 3), (1, a + 3)), by simp⟩ = p 0 := by
+    refine C.propagate_unit _ _ fun b nb ↦ ?_
+    obtain rfl | rfl : b = p 1 ∨ b = p 2 := by lia [Equiv.apply_eq_iff_eq]
+    · exact ⟨_, by simp [lineGraph_adj_iff_exists], C3⟩
+    · exact ⟨_, by simp [lineGraph_adj_iff_exists, add_assoc], C2⟩
+  have C1' : C ⟨s((1, a), (1, a + 3)), by simp [add_assoc]⟩ = p 2 := by
+    refine C.propagate_unit _ _ fun b nb ↦ ?_
+    obtain rfl | rfl : b = p 0 ∨ b = p 1 := by lia [Equiv.apply_eq_iff_eq]
+    · exact ⟨_, by simp [lineGraph_adj_iff_exists], C3'⟩
+    · exact ⟨_, by simp [lineGraph_adj_iff_exists], C0'⟩
+  refine C.not_forall_exists_adj_apply_eq ⟨s((1, a), (1, a + 2)), by simp⟩ fun b ↦ ?_
+  obtain rfl | rfl | rfl : b = p 0 ∨ b = p 1 ∨ b = p 2 := by lia [Equiv.apply_eq_iff_eq]
+  · exact ⟨_, by simp [lineGraph_adj_iff_exists], C2'⟩
+  · exact ⟨_, by simp [lineGraph_adj_iff_exists], C0'⟩
+  · exact ⟨_, by simp [lineGraph_adj_iff_exists], C1'⟩
 
 end SimpleGraph
