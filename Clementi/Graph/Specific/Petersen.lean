@@ -7,9 +7,11 @@ module
 
 public import Clementi.Graph.Specific.I
 public import Mathlib.Combinatorics.SimpleGraph.Girth
+public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
 public import Mathlib.Combinatorics.SimpleGraph.LineGraph
 public import Mathlib.Combinatorics.SimpleGraph.StronglyRegular
 
+import Clementi.Graph.Colouring.CubicHamiltonian
 import Clementi.Graph.Colouring.Propagation
 import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
 
@@ -130,5 +132,9 @@ theorem not_colorable_three_lineGraph_petersenGraph : ¬petersenGraph.lineGraph.
   · exact ⟨_, by simp [lineGraph_adj_iff_exists], C2'⟩
   · exact ⟨_, by simp [lineGraph_adj_iff_exists], C0'⟩
   · exact ⟨_, by simp [lineGraph_adj_iff_exists], C1'⟩
+
+theorem not_isHamiltonian_petersenGraph : ¬petersenGraph.IsHamiltonian := fun con ↦
+  not_colorable_three_lineGraph_petersenGraph
+    (class_1_of_cubic_of_isHamiltonian isSRGWith_petersenGraph.regular con)
 
 end SimpleGraph

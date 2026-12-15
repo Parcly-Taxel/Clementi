@@ -33,6 +33,8 @@ lemma eq_ofNat_mul_add_self {x : Fin (2 * n + 1)} : x = .ofNat _ (n + 1) * (x + 
   simp [← val_inj, val_mul, val_add, show ∀ k, (n + 1) * (k + k) = (2 * n + 1) * k + k by lia,
     Nat.mod_eq_of_lt x.isLt]
 
+section SkolemAverage
+
 /-- The "averaging" function used in `skolemSTS1`. -/
 @[expose, simps]
 def skolemAverage (x y : Fin (n + n)) : Fin (n + n) where
@@ -71,5 +73,12 @@ lemma skolemAverage_natAdd_natAdd {x : Fin n} :
     skolemAverage (x.natAdd n) (x.natAdd n) = x.castAdd n := by
   ext
   simp [val_add, ← two_mul, mul_add, Nat.mod_eq_of_lt (show 2 * x.val < 2 * n by lia)]
+
+end SkolemAverage
+
+lemma not_succ_modEq_self_of_even [NeZero n] (ev : n % 2 = 0) (i : Fin n) :
+    (i + 1).val % 2 ≠ i.val % 2 := by
+  rw [Fin.val_add_eq_ite, Fin.val_one', Nat.mod_eq_of_lt (show 1 < n by lia [‹NeZero n›.ne])]
+  split_ifs <;> lia
 
 end Fin

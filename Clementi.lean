@@ -2,6 +2,7 @@ import Clementi.Common.Fin
 import Clementi.Common.Geometry
 import Clementi.Design.Defs
 import Clementi.Design.SteinerTriple
+import Clementi.Graph.Colouring.CubicHamiltonian
 import Clementi.Graph.Colouring.Propagation
 import Clementi.Graph.Specific.HoffmanSingleton
 import Clementi.Graph.Specific.I
