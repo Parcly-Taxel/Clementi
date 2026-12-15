@@ -11,9 +11,10 @@ public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 import Mathlib.Combinatorics.Pigeonhole
 import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
 
-/-!
-# Propagation of known colours across colourings
--/
+set_option doc.verso true
+set_option doc.verso.suggestions false
+
+/-! # Propagation of known colours across colourings -/
 
 public section
 

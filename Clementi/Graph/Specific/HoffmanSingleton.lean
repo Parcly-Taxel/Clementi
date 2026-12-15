@@ -7,9 +7,10 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Basic
 
-/-!
-# The Hoffman–Singleton graph
--/
+set_option doc.verso true
+set_option doc.verso.suggestions false
+
+/-! # The Hoffman–Singleton graph -/
 
 public section
 

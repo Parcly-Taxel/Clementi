@@ -8,12 +8,16 @@ module
 public import Clementi.Graph.Transitive.Bouwer
 public import Clementi.Graph.Transitive.Holt
 
+set_option doc.verso true
+set_option doc.verso.suggestions false
+
 /-!
 # Relationship between Bouwer graphs and the Holt graph
 
-"Ronald Foster has pointed out to me that the 27-vertex graph described here can be obtained
-from Bouwer's 54-vertex graph by identifying pairs of diametrically opposed vertices."
-— Peter G. Doyle, "[A 27-vertex graph that is vertex-transitive and edge-transitive but not 1-transitive](https://arxiv.org/abs/math/0703861)"
+"Ronald Foster has pointed out to me that the 27-vertex graph described here can be obtained from
+Bouwer's 54-vertex graph by identifying pairs of diametrically opposed vertices." — Peter G. Doyle,
+"[A 27-vertex graph that is vertex-transitive and edge-transitive but not
+1-transitive](https://arxiv.org/abs/math/0703861)"
 -/
 
 public section

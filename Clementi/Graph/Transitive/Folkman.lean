@@ -7,11 +7,14 @@ module
 
 public import Clementi.Graph.Transitive.Defs
 
+set_option doc.verso true
+set_option doc.verso.suggestions false
+
 /-!
 # Folkman's semi-symmetric graphs
 
 Jon Folkman, "Regular line-symmetric graphs",
-_Journal of Combinatorial Theory_ **3** (3), pp. 215–232, 1967.
+_Journal of Combinatorial Theory_ *3* (3), pp. 215–232, 1967.
 doi:[10.1016/S0021-9800(67)80069-3](https://doi.org/10.1016/S0021-9800(67)80069-3)
 
 ## LLM usage

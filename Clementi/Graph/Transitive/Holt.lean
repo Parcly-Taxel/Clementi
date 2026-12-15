@@ -7,11 +7,14 @@ module
 
 public import Clementi.Graph.Transitive.Defs
 
+set_option doc.verso true
+set_option doc.verso.suggestions false
+
 /-!
 # The Holt graph
 
 Derek F. Holt, "A graph which is edge transitive but not arc transitive",
-_Journal of Graph Theory_ **5** (2), pp. 201–204, 1981.
+_Journal of Graph Theory_ *5* (2), pp. 201–204, 1981.
 doi:[10.1002/jgt.3190050210](https://doi.org/10.1002/jgt.3190050210)
 
 ## LLM usage
@@ -84,7 +87,8 @@ theorem isEdgeTransitive_holtGraph : holtGraph.IsEdgeTransitive := by
 private abbrev HoltCN0 (v : Fin 9 × Fin 3) : Prop :=
   ∃ w, holtGraph.Adj (0, 0) w ∧ holtGraph.Adj w v
 
-/-- Consider the predicate on `v` stating that there exist two vertices `a, b` such that
+/--
+Consider the predicate on `v` stating that there exist two vertices `a, b` such that
 
 * `v -- a -- b`
 * `b` has a common neighbour with `(0, 0)`
@@ -92,7 +96,8 @@ private abbrev HoltCN0 (v : Fin 9 × Fin 3) : Prop :=
 
 This predicate is preserved by automorphisms fixing `(0, 0)`, but `(2, 1)` satisfies it
 and `(1, 2)` does not. There is thus no automorphism sending `(0, 0) -> (2, 1)` to
-`(0, 0) -> (1, 2)`, and the Holt graph is not symmetric. -/
+`(0, 0) -> (1, 2)`, and the Holt graph is not symmetric.
+-/
 theorem not_isSymmetric_holtGraph : ¬holtGraph.IsSymmetric := fun sym ↦ by
   obtain ⟨f, hf⟩ := sym.exists_iso ⟨((0, 0), (2, 1)), by decide⟩ ⟨((0, 0), (1, 2)), by decide⟩
   rw [Hom.mapDart_eq_iff] at hf

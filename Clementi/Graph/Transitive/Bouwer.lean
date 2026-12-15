@@ -8,6 +8,9 @@ module
 public import Clementi.Common.Fin
 public import Clementi.Graph.Transitive.Defs
 
+set_option doc.verso true
+set_option doc.verso.suggestions false
+
 /-!
 # Bouwer's half-transitive graphs
 
@@ -15,7 +18,7 @@ A half-transitive graph is a vertex- and edge-transitive but not symmetric graph
 The first examples were given in
 
 Izak Z. Bouwer, "Vertex and Edge Transitive, but not 1-Transitive, Graphs",
-_Canadian Mathematical Bulletin_ **13** (2), pp. 231–237, 1970.
+_Canadian Mathematical Bulletin_ *13* (2), pp. 231–237, 1970.
 doi:[10.4153/CMB-1970-047-8](https://doi.org/10.4153/CMB-1970-047-8)
 
 Bouwer only proved that `bouwerGraph k 6 9` is half-transitive for `k ≠ 0`.
@@ -23,7 +26,7 @@ Much later it was proved that almost all instances of `bouwerGraph` are half-tra
 
 Marston Conder and Arjana Žitnik,
 "Half-arc-transitive graphs of arbitrary even valency greater than 2",
-_European Journal of Combinatorics_ **54**, pp. 177–186, 2016.
+_European Journal of Combinatorics_ *54*, pp. 177–186, 2016.
 doi:[10.1016/j.ejc.2015.12.011](https://doi.org/10.1016/j.ejc.2015.12.011)
 -/
 

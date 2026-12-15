@@ -15,9 +15,10 @@ import Clementi.Graph.Colouring.CubicHamiltonian
 import Clementi.Graph.Colouring.Propagation
 import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
 
-/-!
-# The Petersen graph and its salient properties
--/
+set_option doc.verso true
+set_option doc.verso.suggestions false
+
+/-! # The Petersen graph and its salient properties -/
 
 public section
 
@@ -91,13 +92,15 @@ theorem chromaticNumber_petersenGraph : petersenGraph.chromaticNumber = 3 := by
   have c : petersenGraph.Colorable 3 := ⟨petersenGraph3Col⟩
   exact le_antisymm c.chromaticNumber_le (p.three_le_chromaticNumber_of_odd_loop (by decide))
 
-/-- The Petersen graph's edges cannot be 3-coloured.
+/--
+The Petersen graph's edges cannot be 3-coloured.
 
 Suppose they could. By `Coloring.exists_of_cycleGraph_five_three` we may assume without loss of
 generality that `s((0, a), (0, a + 1))` has colour `0,1,2,1,2` for `a = 0,1,2,3,4` respectively.
 This forces `s((0, 0), (1, 0)) → 1`, `s((0, 2), (1, 2)) → 0`, `s((0, 3), (1, 3)) → 0` and
 `s((1, 0), (1, 3)) → 2`, after which `s((1, 0), (1, 2))` is incident to edges of all three colours
-and we have a contradiction. -/
+and we have a contradiction.
+-/
 theorem not_colorable_three_lineGraph_petersenGraph : ¬petersenGraph.lineGraph.Colorable 3 := by
   let pent : cycleGraph 5 →g petersenGraph.lineGraph :=
     ⟨fun i ↦ ⟨s((0, i), (0, i + 1)), by simp⟩, fun {i j} adj ↦ by

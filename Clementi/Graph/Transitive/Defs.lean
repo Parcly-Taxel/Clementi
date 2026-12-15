@@ -7,14 +7,17 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 
+set_option doc.verso true
+set_option doc.verso.suggestions false
+
 /-!
 # Transitivity properties of graphs
 
 https://github.com/leanprover-community/mathlib4/pull/45290
 
-[thomassenwatkins1989] is Carsten Thomassen and Mark E. Watkins,
+‍\[thomassenwatkins1989\] is Carsten Thomassen and Mark E. Watkins,
 "Infinite Vertex-Transitive, Edge-Transitive Non-1-Transitive Graphs",
-_Proceedings of the American Mathematical Society_ **105** (1), pp. 258–261, 1989.
+_Proceedings of the American Mathematical Society_ *105* (1), pp. 258–261, 1989.
 doi:[10.1090/S0002-9939-1989-0973847-6](https://doi.org/10.1090/S0002-9939-1989-0973847-6)
 
 ## Main definitions
@@ -165,8 +168,10 @@ theorem IsEdgeTransitive.isBipartite_of_not_isVertexTransitive
     exact (et.isBipartiteWith_of_not_isVertexTransitive nvt ni me).isBipartite
 
 open Finset in
-/-- A finite vertex- and edge-transitive graph with an odd-degree vertex is symmetric.
-See [thomassenwatkins1989], p. 260 for an _infinite_ counterexample. -/
+/--
+A finite vertex- and edge-transitive graph with an odd-degree vertex is symmetric.
+See \[thomassenwatkins1989\], p. 260 for an _infinite_ counterexample.
+-/
 theorem IsEdgeTransitive.isSymmetric_of_exists_odd_degree [Finite V] (vt : G.IsVertexTransitive)
     (et : G.IsEdgeTransitive) (dv : ∃ (v : V) (_ : Fintype (G.neighborSet v)), Odd (G.degree v)) :
     G.IsSymmetric := by

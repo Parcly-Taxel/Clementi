@@ -9,9 +9,10 @@ public import Mathlib.Combinatorics.SimpleGraph.Finite
 
 import Mathlib.Tactic.FinCases
 
-/-!
-# I-graphs
--/
+set_option doc.verso true
+set_option doc.verso.suggestions false
+
+/-! # I-graphs -/
 
 public section
 

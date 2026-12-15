@@ -10,10 +10,14 @@ public import Mathlib.Combinatorics.Design.Defs
 import Mathlib.Combinatorics.Enumerative.DoubleCounting
 import Mathlib.Data.Set.Finite.Lattice
 
+set_option doc.verso true
+set_option doc.verso.suggestions false
+
 /-!
 # Extra lemmas on combinatorial designs
 
-From https://github.com/leanprover-community/mathlib4/pull/41802 and https://github.com/leanprover-community/mathlib4/pull/46273.
+From https://github.com/leanprover-community/mathlib4/pull/41802 and
+https://github.com/leanprover-community/mathlib4/pull/46273.
 
 ## LLM usage
 

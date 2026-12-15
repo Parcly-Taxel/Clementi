@@ -11,9 +11,10 @@ import Mathlib.Algebra.Group.Fin.Basic
 import Mathlib.Algebra.Ring.Nat
 import Mathlib.Tactic.ApplyFun
 
-/-!
-# Fin lemmas not in mathlib
--/
+set_option doc.verso true
+set_option doc.verso.suggestions false
+
+/-! # Fin lemmas not in mathlib -/
 
 public section
 
