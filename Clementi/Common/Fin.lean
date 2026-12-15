@@ -22,7 +22,7 @@ namespace Fin
 
 variable {n : ℕ}
 
-/-- Multiplication by two is injective in `Fin n` with **odd** `n`. -/
+/-- Multiplication by two is injective in `Fin n` with *odd* `n`. -/
 lemma add_self_inj_of_odd {x y : Fin (2 * n + 1)} (h : x + x = y + y) : x = y := by
   simp only [← val_inj, val_add, ← two_mul] at h
   apply_fun ((n + 1) * · % (2 * n + 1)) at h

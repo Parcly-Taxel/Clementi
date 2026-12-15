@@ -24,7 +24,7 @@ public section
 
 namespace SimpleGraph
 
-/-- The **Petersen graph**. -/
+/-- The *Petersen graph*. -/
 abbrev petersenGraph : SimpleGraph (Fin 2 × Fin 5) := iGraph 1 2
 
 theorem isSRGWith_petersenGraph : petersenGraph.IsSRGWith 10 3 0 1 where

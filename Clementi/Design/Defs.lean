@@ -16,8 +16,8 @@ set_option doc.verso.suggestions false
 /-!
 # Extra lemmas on combinatorial designs
 
-From https://github.com/leanprover-community/mathlib4/pull/41802 and
-https://github.com/leanprover-community/mathlib4/pull/46273.
+From {url}`https://github.com/leanprover-community/mathlib4/pull/41802` and
+{url}`https://github.com/leanprover-community/mathlib4/pull/46273`.
 
 ## LLM usage
 

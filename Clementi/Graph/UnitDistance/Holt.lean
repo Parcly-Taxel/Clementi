@@ -20,13 +20,14 @@ set_option doc.verso.suggestions false
 # The Holt graph is a unit-distance graph
 
 I discovered this embedding (which has no vertices lying on non-incident edges) in April 2021:
-https://github.com/Parcly-Taxel/Shibuya/commit/9fef98b849656d219d103ca955735b266169e666
+{url}`https://github.com/Parcly-Taxel/Shibuya/commit/9fef98b849656d219d103ca955735b266169e666`
 
-Let `c = ³√3`, `t x = 2 cos(xπ/9)` and `f x = ((1-1/c)(t x)^2 + (c-2/c)(t x) + (2/c-1)) / 3`.
-Let `r₀ = √(f 8) = 0.674645...`, `r₁ = √(f 4) = 0.384270...` and `r₂ = √(f 2) = 0.630229...`;
-`t 2, t 4, t 8` are the three roots of `x^3 - 3x + 1`. Then `(0, 0), (0, 1), (0, 2)` in
-`holtGraph` are placed at `(r₀, 0), (-r₁, 0), (-r₂, 0)` respectively.
-`(a, b)` is the rotation by `2π/9 * a * 4^b` about the origin of `(0, b)`.
+Let $`c = \sqrt[3]3`, $`t(x) = 2\cos\frac{xπ}9` and
+$$`f(x) = \frac{(1-1/c)t(x)^2 + (c-2/c)t(x) + (2/c-1)}3.`
+Let $`r_0 = \sqrt{f(8)} = 0.674645\dots`, $`r_1 = \sqrt{f(4)} = 0.384270\dots` and
+$`r_2 = \sqrt{f(2)} = 0.630229\dots`; $`t(2), t(4), t(8)` are the three roots of $`x^3 - 3x + 1`.
+Then `(0, 0), (0, 1), (0, 2)` in `holtGraph` are placed at $`(r_0, 0), (-r_1, 0), (-r_2, 0)`
+respectively and `(a, b)` is the rotation by $`\frac{2π}9 a 4^b` about the origin of `(0, b)`.
 -/
 
 public noncomputable section
@@ -54,8 +55,7 @@ def udMap : Fin 9 × Fin 3 → E2
 /-!
 # `udMap` is injective
 
-TODO: when `dyadic_interval` can handle rpow
-(https://github.com/leanprover-community/mathlib4/pull/45432), use it more.
+TODO: when `dyadic_interval` can handle rpow ({url}`https://github.com/leanprover-community/mathlib4/pull/45432`), use it more.
 -/
 
 section Injective

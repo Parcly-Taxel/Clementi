@@ -13,7 +13,7 @@ set_option doc.verso.suggestions false
 /-!
 # Transitivity properties of graphs
 
-https://github.com/leanprover-community/mathlib4/pull/45290
+{url}`https://github.com/leanprover-community/mathlib4/pull/45290`
 
 ‍\[thomassenwatkins1989\] is Carsten Thomassen and Mark E. Watkins,
 "Infinite Vertex-Transitive, Edge-Transitive Non-1-Transitive Graphs",
