@@ -45,6 +45,13 @@ lemma IsArc.congr (hp : p.IsArc k) (f : G ≃g H) : (p.map f.toHom).IsArc k wher
 @[simp, grind =] lemma isArc_zero_iff_nil : p.IsArc 0 ↔ p.Nil := by
   grind [isArc_def, ← edges_eq_nil]
 
+@[simp, grind =] lemma isArc_one_iff_support_eq : p.IsArc 1 ↔ p.support = [u, v] := by
+  refine ⟨fun h ↦ ?_, fun h ↦ ⟨?_, ?_⟩⟩
+  · suffices p = (adj_of_length_eq_one h.length).toWalk by simp [this]
+    exact eq_of_length_le_one h.length.le le_rfl
+  · grind [length_support]
+  · simp [edges_eq_zipWith_support, h]
+
 end Walk
 
 /-- A graph is `k`-arc-transitive if every two `k`-arcs are related by an automorphism. -/
@@ -63,7 +70,7 @@ protected lemma IsArcTransitive.congr (arct : G.IsArcTransitive k) (f : G ≃g H
   obtain ⟨g, hg⟩ := arct _ _ (hp₁.congr f.symm) (hp₂.congr f.symm)
   exact ⟨(f.symm.trans g).trans f, by simpa using congr(($hg).map f)⟩
 
-@[simp] lemma isArcTransitive_zero : G.IsArcTransitive 0 ↔ G.IsVertexTransitive := by
+@[simp] lemma isArcTransitive_zero_iff : G.IsArcTransitive 0 ↔ G.IsVertexTransitive := by
   rw [isArcTransitive_iff, isVertexTransitive_iff]
   refine ⟨fun arct v w ↦ ?_, fun vt {u₁ v₁ u₂ v₂} p₁ p₂ hp₁ hp₂ ↦ ?_⟩
   · obtain ⟨f, hf⟩ := arct (.nil' v) (.nil' w) (by simp) (by simp)
@@ -71,7 +78,14 @@ protected lemma IsArcTransitive.congr (arct : G.IsArcTransitive k) (f : G ≃g H
   · obtain ⟨f, hf⟩ := vt u₁ u₂
     grind [Walk.nil_iff_support_eq]
 
-@[simp] lemma isArcTransitive_one : G.IsArcTransitive 1 ↔ G.IsSymmetric := by
-  sorry
+@[simp] lemma isArcTransitive_one_iff : G.IsArcTransitive 1 ↔ G.IsSymmetric := by
+  rw [isArcTransitive_iff, isSymmetric_iff]
+  refine ⟨fun arct ⟨⟨u₁, v₁⟩, a₁⟩ ⟨⟨u₂, v₂⟩, a₂⟩ ↦ ?_, fun sym {u₁ v₁ u₂ v₂} p₁ p₂ hp₁ hp₂ ↦ ?_⟩
+  · obtain ⟨f, hf⟩ := arct a₁.toWalk a₂.toWalk ⟨by simp, by simp⟩ ⟨by simp, by simp⟩
+    exact ⟨f, by simpa using hf⟩
+  · obtain ⟨f, hf⟩ := sym ⟨⟨u₁, v₁⟩, Walk.adj_of_length_eq_one hp₁.length⟩
+      ⟨⟨u₂, v₂⟩, Walk.adj_of_length_eq_one hp₂.length⟩
+    simp only [Hom.mapDart_apply, RelHom.coeFn_mk, RelIso.coe_fn_toEquiv] at hf
+    grind
 
 end SimpleGraph
