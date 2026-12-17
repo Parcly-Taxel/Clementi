@@ -11,6 +11,7 @@ public import Mathlib.Combinatorics.SimpleGraph.UnitDistance.Basic
 
 meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Division
 meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Pi
+meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Rpow
 import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Tactic
 
 set_option doc.verso true
@@ -52,19 +53,9 @@ def udMap : Fin 9 × Fin 3 → E2
   | (a, b) => rotate2D (2 * π / 9 * (a * 4 ^ b.val : Fin 9))
       !₂[![1, -1, -1] b * √(f (2 * cos (![8, 4, 2] b * π / 9))), 0]
 
-/-!
-# `udMap` is injective
-
-TODO: when `dyadic_interval` can handle rpow ({url}`https://github.com/leanprover-community/mathlib4/pull/45432`), use it more.
--/
+/-! ## `udMap` is injective -/
 
 section Injective
-
-lemma c_bound : c ∈ Set.Ioo 1.44224957 1.44224958 := by
-  rw [Set.mem_Ioo]
-  conv_lhs => rw [← (show Odd 3 by lia).pow_lt_pow, c_equation]
-  conv_rhs => rw [← (show Odd 3 by lia).pow_lt_pow, c_equation]
-  norm_num
 
 lemma zeta9_decomp {t : ℝ} :
     t^3 - 3*t + 1 = (t - 2*cos (2*π/9)) * (t - 2*cos (4*π/9)) * (t - 2*cos (8*π/9)) := by
@@ -77,17 +68,14 @@ lemma zeta9_decomp {t : ℝ} :
 
 lemma f8_bound : f (2 * cos (8 * π / 9)) ∈ Set.Ioo 0.4551470 0.4551471 := by
   rw [f]
-  have bc := c_bound
   dyadic_interval [prec := 30]
 
 lemma f4_bound : f (2 * cos (4 * π / 9)) ∈ Set.Ioo 0.1476640 0.1476641 := by
   rw [f]
-  have bc := c_bound
   dyadic_interval [prec := 30]
 
 lemma f2_bound : f (2 * cos (2 * π / 9)) ∈ Set.Ioo 0.3971889 0.3971890 := by
   rw [f]
-  have bc := c_bound
   dyadic_interval [prec := 30]
 
 lemma f_pos (b : Fin 3) : 0 < f (2 * cos (![8, 4, 2] b * π / 9)) := by
@@ -142,7 +130,7 @@ theorem injective_udMap : udMap.Injective := fun (a₁, b) (a₂, b') e ↦ by
 
 end Injective
 
-/-! # `udMap` places adjacent vertices at distance 1 -/
+/-! ## `udMap` places adjacent vertices at distance 1 -/
 
 section UnitDistance
 
