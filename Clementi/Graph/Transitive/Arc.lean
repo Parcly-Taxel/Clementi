@@ -52,6 +52,36 @@ lemma IsArc.congr (hp : p.IsArc k) (f : G ≃g H) : (p.map f.toHom).IsArc k wher
   · grind [length_support]
   · simp [edges_eq_zipWith_support, h]
 
+lemma IsArc.take (hp : p.IsArc k) (i : ℕ) : (p.take i).IsArc (min i k) where
+  length := by simp [hp.length]
+  isChain_ne := by simpa [edges_take] using hp.isChain_ne.take i
+
+lemma IsArc.drop (hp : p.IsArc k) (i : ℕ) : (p.drop i).IsArc (k - i) where
+  length := by simp [hp.length]
+  isChain_ne := by simpa [edges_drop] using hp.isChain_ne.drop i
+
+lemma IsArc.cons (hp : p.IsArc k) {t : V} (adj : G.Adj t u) (ntu : s(t, u) ∉ p.edges.head?) :
+    (p.cons adj).IsArc (k + 1) where
+  length := by simp [hp.length]
+  isChain_ne := by grind [edges_cons, List.isChain_cons, hp.isChain_ne]
+
+lemma IsArc.concat (hp : p.IsArc k) {w : V} (adj : G.Adj v w) (nvw : s(v, w) ∉ p.edges.getLast?) :
+    (p.concat adj).IsArc (k + 1) where
+  length := by simp [hp.length]
+  isChain_ne := by grind [edges_concat, List.isChain_append, hp.isChain_ne]
+
+lemma IsArc.exists_adj_cons (hp : p.IsArc k) (nt : (G.neighborSet u).Nontrivial) :
+    ∃ t, ∃ (adj : G.Adj t u), (p.cons adj).IsArc (k + 1) := by
+  obtain ⟨t₁, mt₁, t₂, mt₂, hn⟩ := nt
+  by_contra! con
+  grind [Option.mem_def, con _ mt₁.symm, con _ mt₂.symm, IsArc.cons]
+
+lemma IsArc.exists_adj_concat (hp : p.IsArc k) (nt : (G.neighborSet v).Nontrivial) :
+    ∃ w, ∃ (adj : G.Adj v w), (p.concat adj).IsArc (k + 1) := by
+  obtain ⟨w₁, mw₁, w₂, mw₂, hn⟩ := nt
+  by_contra! con
+  grind [con _ mw₁, con _ mw₂, IsArc.concat]
+
 end Walk
 
 /-- A graph is `k`-arc-transitive if every two `k`-arcs are related by an automorphism. -/
@@ -71,7 +101,7 @@ protected lemma IsArcTransitive.congr (arct : G.IsArcTransitive k) (f : G ≃g H
   exact ⟨(f.symm.trans g).trans f, by simpa using congr(($hg).map f)⟩
 
 @[simp] lemma isArcTransitive_zero_iff : G.IsArcTransitive 0 ↔ G.IsVertexTransitive := by
-  rw [isArcTransitive_iff, isVertexTransitive_iff]
+  rw [isVertexTransitive_iff]
   refine ⟨fun arct v w ↦ ?_, fun vt {u₁ v₁ u₂ v₂} p₁ p₂ hp₁ hp₂ ↦ ?_⟩
   · obtain ⟨f, hf⟩ := arct (.nil' v) (.nil' w) (by simp) (by simp)
     exact ⟨f, by simpa using hf⟩
@@ -79,7 +109,7 @@ protected lemma IsArcTransitive.congr (arct : G.IsArcTransitive k) (f : G ≃g H
     grind [Walk.nil_iff_support_eq]
 
 @[simp] lemma isArcTransitive_one_iff : G.IsArcTransitive 1 ↔ G.IsSymmetric := by
-  rw [isArcTransitive_iff, isSymmetric_iff]
+  rw [isSymmetric_iff]
   refine ⟨fun arct ⟨⟨u₁, v₁⟩, a₁⟩ ⟨⟨u₂, v₂⟩, a₂⟩ ↦ ?_, fun sym {u₁ v₁ u₂ v₂} p₁ p₂ hp₁ hp₂ ↦ ?_⟩
   · obtain ⟨f, hf⟩ := arct a₁.toWalk a₂.toWalk ⟨by simp, by simp⟩ ⟨by simp, by simp⟩
     exact ⟨f, by simpa using hf⟩
@@ -87,5 +117,21 @@ protected lemma IsArcTransitive.congr (arct : G.IsArcTransitive k) (f : G ≃g H
       ⟨⟨u₂, v₂⟩, Walk.adj_of_length_eq_one hp₂.length⟩
     simp only [Hom.mapDart_apply, RelHom.coeFn_mk, RelIso.coe_fn_toEquiv] at hf
     grind
+
+lemma IsArcTransitive.pred
+    (arct : G.IsArcTransitive (k + 1)) (nt : ∀ v, (G.neighborSet v).Nontrivial) :
+    G.IsArcTransitive k := fun {u₁ v₁ u₂ v₂} p₁ p₂ hp₁ hp₂ ↦ by
+  obtain ⟨t₁, at₁, nt₁⟩ := hp₁.exists_adj_cons (nt u₁)
+  obtain ⟨t₂, at₂, nt₂⟩ := hp₂.exists_adj_cons (nt u₂)
+  obtain ⟨f, hf⟩ := arct _ _ nt₁ nt₂
+  simp only [Walk.support_cons, List.map_cons, List.cons.injEq] at hf
+  exact ⟨f, hf.2⟩
+
+lemma IsArcTransitive.anti
+    (arct : G.IsArcTransitive k) (nt : ∀ v, (G.neighborSet v).Nontrivial) {j : ℕ} (hj : j ≤ k) :
+    G.IsArcTransitive j := by
+  induction k, hj using Nat.le_induction with
+  | base => exact arct
+  | succ k _ ih => exact ih (arct.pred nt)
 
 end SimpleGraph
