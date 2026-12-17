@@ -33,14 +33,17 @@ namespace SimpleGraph
 
 variable {V : Type*} {G : SimpleGraph V}
 
-lemma colorable_lineGraph_of_symm_of_injOn {n : ℕ} (c : V → V → Fin n)
+variable (G) in
+/-- Construct an edge colouring of `G` from a symmetric function on vertex pairs that assigns
+different colours to the incident edges at each vertex. -/
+def lineGraphColoring {α : Type*} (c : V → V → α)
     (sc : ∀ x y, c x y = c y x) (ic : ∀ o, (G.neighborSet o).InjOn (c o)) :
-    G.lineGraph.Colorable n := by
-  refine ⟨(·.val.lift ⟨c, sc⟩), ?_⟩
+    G.lineGraph.Coloring α := by
+  refine .mk (·.val.lift ⟨c, sc⟩) ?_
   intro ⟨e₁, a₁⟩ ⟨e₂, a₂⟩ inc
   cases e₁ using Sym2.inductionOn with | _ v₁ w₁
   cases e₂ using Sym2.inductionOn with | _ v₂ w₂
-  simp_rw [Sym2.lift_mk, top_adj]
+  simp_rw [Sym2.lift_mk]
   rw [lineGraph_adj_iff_exists] at inc
   obtain ⟨hn, o, mo₁, mo₂⟩ := inc
   rw [Sym2.mem_iff] at mo₁ mo₂
@@ -50,6 +53,10 @@ lemma colorable_lineGraph_of_symm_of_injOn {n : ℕ} (c : V → V → Fin n)
   · exact sc o v₂ ▸ (ic o).ne a₁ a₂.symm hn
   · exact sc o v₁ ▸ (ic o).ne a₁.symm a₂ hn
   · exact sc o v₁ ▸ sc o v₂ ▸ (ic o).ne a₁.symm a₂.symm hn
+
+lemma colorable_lineGraph_of_symm_of_injOn {n : ℕ} (c : V → V → Fin n)
+    (sc : ∀ x y, c x y = c y x) (ic : ∀ o, (G.neighborSet o).InjOn (c o)) :
+    G.lineGraph.Colorable n := ⟨G.lineGraphColoring c sc ic⟩
 
 variable [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
 

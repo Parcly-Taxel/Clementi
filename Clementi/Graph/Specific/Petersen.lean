@@ -136,6 +136,23 @@ theorem not_colorable_three_lineGraph_petersenGraph : ¬petersenGraph.lineGraph.
   · exact ⟨_, by simp [lineGraph_adj_iff_exists], C0'⟩
   · exact ⟨_, by simp [lineGraph_adj_iff_exists], C1'⟩
 
+/-- The pure function underlying `petersenGraph4EdgeCol`. -/
+def petersen4ECF : Fin 2 × Fin 5 → Fin 2 × Fin 5 → Fin 4
+  | (0, 0), (0, 1) | (0, 1), (0, 0) | (1, 0), (1, 2) | (1, 2), (1, 0) => 0
+  | (0, 1), (0, 2) | (0, 2), (0, 1) | (0, 3), (0, 4) | (0, 4), (0, 3)
+  | (1, 2), (1, 4) | (1, 4), (1, 2) | (1, 1), (1, 3) | (1, 3), (1, 1) => 1
+  | (0, 2), (0, 3) | (0, 3), (0, 2) | (0, 4), (0, 0) | (0, 0), (0, 4)
+  | (1, 4), (1, 1) | (1, 1), (1, 4) | (1, 3), (1, 0) | (1, 0), (1, 3) => 2
+  | _, _ => 3
+
+/-- An explicit 4-edge-colouring of the Petersen graph. -/
+def petersenGraph4EdgeCol : petersenGraph.lineGraph.Coloring (Fin 4) :=
+  petersenGraph.lineGraphColoring petersen4ECF (by decide) (by unfold Set.InjOn; decide)
+
+theorem chromaticNumber_lineGraph_petersenGraph : petersenGraph.lineGraph.chromaticNumber = 4 := by
+  rw [show (4 : ℕ∞) = (3 : ℕ) + 1 by grind, chromaticNumber_eq_iff_colorable_not_colorable]
+  exact ⟨⟨petersenGraph4EdgeCol⟩, not_colorable_three_lineGraph_petersenGraph⟩
+
 theorem not_isHamiltonian_petersenGraph : ¬petersenGraph.IsHamiltonian := fun con ↦
   not_colorable_three_lineGraph_petersenGraph
     (class_1_of_cubic_of_isHamiltonian isSRGWith_petersenGraph.regular con)
