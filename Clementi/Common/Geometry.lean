@@ -7,9 +7,6 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
-set_option doc.verso true
-set_option doc.verso.suggestions false
-
 /-! # Basic geometry needed for validating unit-distance graphs -/
 
 public section

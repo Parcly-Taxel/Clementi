@@ -14,9 +14,6 @@ meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Pi
 meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Rpow
 import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Tactic
 
-set_option doc.verso true
-set_option doc.verso.suggestions false
-
 /-!
 # The Holt graph is a unit-distance graph
 

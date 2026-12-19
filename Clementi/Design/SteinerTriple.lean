@@ -8,9 +8,6 @@ module
 public import Clementi.Common.Fin
 public import Clementi.Design.Defs
 
-set_option doc.verso true
-set_option doc.verso.suggestions false
-
 /-!
 # Skolem's construction of Steiner triple systems
 

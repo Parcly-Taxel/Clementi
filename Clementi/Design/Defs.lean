@@ -10,9 +10,6 @@ public import Mathlib.Combinatorics.Design.Defs
 import Mathlib.Combinatorics.Enumerative.DoubleCounting
 import Mathlib.Data.Set.Finite.Lattice
 
-set_option doc.verso true
-set_option doc.verso.suggestions false
-
 /-!
 # Extra lemmas on combinatorial designs
 

@@ -7,9 +7,6 @@ module
 
 public import Clementi.Graph.Transitive.Defs
 
-set_option doc.verso true
-set_option doc.verso.suggestions false
-
 /-!
 # Folkman's semi-symmetric graphs
 
@@ -35,7 +32,7 @@ def folkmanGraph : SimpleGraph (Fin r × A ⊕ Fin r × A) where
   Adj
   | .inl (i, x), .inr (_, y) | .inr (_, y), .inl (i, x) => x = y ∨ x + (i.val • T) a = y
   | _, _ => False
-  symm.symm := by lia
+  symm.symm := by lia -filterFacts
 
 section
 

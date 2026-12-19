@@ -8,9 +8,6 @@ module
 public import Clementi.Common.Fin
 public import Clementi.Graph.Transitive.Defs
 
-set_option doc.verso true
-set_option doc.verso.suggestions false
-
 /-!
 # Bouwer's half-transitive graphs
 

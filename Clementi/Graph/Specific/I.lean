@@ -9,9 +9,6 @@ public import Mathlib.Combinatorics.SimpleGraph.Finite
 
 import Mathlib.Tactic.FinCases
 
-set_option doc.verso true
-set_option doc.verso.suggestions false
-
 /-! # I-graphs -/
 
 public section
@@ -27,7 +24,7 @@ def iGraph (j k : Fin n) (_ := j.neZero) (hj : j ≠ 0 := by lia) (hk : k ≠ 0 
   Adj | (0, x), (0, y) => x + j = y ∨ y + j = x
       | (1, x), (1, y) => x + k = y ∨ y + k = x
       | (0, x), (1, y) | (1, y), (0, x) => x = y
-  symm.symm := by lia
+  symm.symm := by grind
 
 variable {j k x y : Fin n} (_ := j.neZero) {hj : j ≠ 0} {hk : k ≠ 0}
 

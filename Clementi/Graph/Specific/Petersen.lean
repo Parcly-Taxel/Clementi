@@ -15,9 +15,6 @@ import Clementi.Graph.Colouring.CubicHamiltonian
 import Clementi.Graph.Colouring.Propagation
 import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
 
-set_option doc.verso true
-set_option doc.verso.suggestions false
-
 /-! # The Petersen graph and its salient properties -/
 
 public section

@@ -7,9 +7,6 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Basic
 
-set_option doc.verso true
-set_option doc.verso.suggestions false
-
 /-! # The Hoffman–Singleton graph -/
 
 public section
@@ -24,7 +21,7 @@ def hoffmanSingletonGraph : SimpleGraph (Bool × Fin 5 × Fin 5) where
   | (false, i₁, j₁), (false, i₂, j₂) => i₁ = i₂ ∧ (j₁ + 1 = j₂ ∨ j₂ + 1 = j₁)
   | (true, i₁, j₁), (true, i₂, j₂) => i₁ = i₂ ∧ (j₁ + 2 = j₂ ∨ j₂ + 2 = j₁)
   | (false, i₁, j₁), (true, i₂, j₂) | (true, i₂, j₂), (false, i₁, j₁) => i₁ * i₂ + j₁ = j₂
-  symm.symm := by lia
+  symm.symm := by grind
 
 variable {i₁ i₂ j₁ j₂ : Fin 5}
 

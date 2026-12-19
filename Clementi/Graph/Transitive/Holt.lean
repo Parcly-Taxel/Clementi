@@ -7,9 +7,6 @@ module
 
 public import Clementi.Graph.Transitive.Defs
 
-set_option doc.verso true
-set_option doc.verso.suggestions false
-
 /-!
 # The Holt graph
 

@@ -12,9 +12,6 @@ public import Mathlib.Combinatorics.SimpleGraph.LineGraph
 import Clementi.Common.Fin
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
-set_option doc.verso true
-set_option doc.verso.suggestions false
-
 /-!
 # A cubic Hamiltonian graph is 3-edge-colourable
 

@@ -8,9 +8,6 @@ module
 public import Clementi.Graph.Transitive.Bouwer
 public import Clementi.Graph.Transitive.Holt
 
-set_option doc.verso true
-set_option doc.verso.suggestions false
-
 /-!
 # Relationship between Bouwer graphs and the Holt graph
 
