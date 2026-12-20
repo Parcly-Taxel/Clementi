@@ -19,8 +19,8 @@ namespace Walk
 
 variable {u v : V} {p : G.Walk u v}
 
-/-- A walk is a `k`-arc if it has length `k` and does not immediately backtrack
-(adjacent edges are different, but the arc as a whole can repeat edges). -/
+/-- A walk is a `k`-arc if it has length `k` and does not immediately backtrack.
+Unlike a path, vertices and edges may be repeated. -/
 structure IsArc (p : G.Walk u v) (k : ℕ) : Prop where
   /-- The walk has length `k` -/
   length : p.length = k
@@ -30,6 +30,9 @@ structure IsArc (p : G.Walk u v) (k : ℕ) : Prop where
 lemma isArc_def : p.IsArc k ↔ p.length = k ∧ p.edges.IsChain (· ≠ ·) where
   mp h := ⟨h.length, h.isChain_ne⟩
   mpr h := ⟨h.1, h.2⟩
+
+@[simp] lemma isArc_copy_iff {u' v' : V} (hu : u = u') (hv : v = v') :
+    (p.copy hu hv).IsArc k ↔ p.IsArc k := by simp [isArc_def]
 
 lemma IsArc.congr (hp : p.IsArc k) (f : G ≃g H) : (p.map f.toHom).IsArc k where
   length := by simp [hp.length]
@@ -42,20 +45,37 @@ lemma IsArc.congr (hp : p.IsArc k) (f : G ≃g H) : (p.map f.toHom).IsArc k wher
 @[simp, grind =] lemma isArc_zero_iff_nil : p.IsArc 0 ↔ p.Nil := by
   grind [isArc_def, ← edges_eq_nil]
 
-@[simp, grind =] lemma isArc_one_iff_support_eq : p.IsArc 1 ↔ p.support = [u, v] := by
+lemma isArc_one_iff_support_eq : p.IsArc 1 ↔ p.support = [u, v] := by
   refine ⟨fun h ↦ ?_, fun h ↦ ⟨?_, ?_⟩⟩
   · suffices p = (adj_of_length_eq_one h.length).toWalk by simp [this]
     exact eq_of_length_le_one h.length.le le_rfl
   · grind [length_support]
   · simp [edges_eq_zipWith_support, h]
 
+lemma isArc_two_iff : p.IsArc 2 ↔ u ≠ v ∧ ∃ o, p.support = [u, o, v] := by
+  refine ⟨fun h ↦ ?_, fun h ↦ ⟨?_, ?_⟩⟩
+  · have : p.support.length = 3 := by simpa using h.length
+    rw [List.length_eq_three] at this
+    obtain ⟨a, o, c, sp⟩ := this
+    obtain rfl : u = a := by grind [p.head_support]
+    obtain rfl : v = c := by grind [p.getLast_support]
+    have ed : p.edges = [s(u, o), s(o, v)] := by simp [edges_eq_zipWith_support, sp]
+    grind [h.isChain_ne]
+  · grind [length_support]
+  · grind [edges_eq_zipWith_support, List.zipWith_cons_cons, List.zipWith_nil_right]
+
 lemma IsArc.take (hp : p.IsArc k) (i : ℕ) : (p.take i).IsArc (min i k) where
   length := by simp [hp.length]
   isChain_ne := by simpa [edges_take] using hp.isChain_ne.take i
 
+lemma IsArc.dropLast (hp : p.IsArc k) : p.dropLast.IsArc (k - 1) := by
+  grind [dropLast, hp.take (p.length - 1), hp.length]
+
 lemma IsArc.drop (hp : p.IsArc k) (i : ℕ) : (p.drop i).IsArc (k - i) where
   length := by simp [hp.length]
   isChain_ne := by simpa [edges_drop] using hp.isChain_ne.drop i
+
+lemma IsArc.tail (hp : p.IsArc k) : p.tail.IsArc (k - 1) := hp.drop 1
 
 lemma IsArc.cons (hp : p.IsArc k) {t : V} (adj : G.Adj t u) (ntu : s(t, u) ∉ p.edges.head?) :
     (p.cons adj).IsArc (k + 1) where
@@ -113,7 +133,7 @@ protected lemma IsArcTransitive.congr (arct : G.IsArcTransitive k) (f : G ≃g H
   · obtain ⟨f, hf⟩ := sym ⟨⟨u₁, v₁⟩, Walk.adj_of_length_eq_one hp₁.length⟩
       ⟨⟨u₂, v₂⟩, Walk.adj_of_length_eq_one hp₂.length⟩
     simp only [Hom.mapDart_apply, RelHom.coeFn_mk, RelIso.coe_fn_toEquiv] at hf
-    grind
+    grind [Walk.isArc_one_iff_support_eq]
 
 lemma IsArcTransitive.pred
     (arct : G.IsArcTransitive (k + 1)) (nt : ∀ v, (G.neighborSet v).Nontrivial) :
@@ -130,5 +150,47 @@ lemma IsArcTransitive.anti
   induction k, hj using Nat.le_induction with
   | base => exact arct
   | succ k _ ih => exact ih (arct.pred nt)
+
+variable (V) in
+protected lemma IsArcTransitive.bot : (⊥ : SimpleGraph V).IsArcTransitive k := by
+  intro _ _ _ _ p₁ p₂ hp₁ hp₂
+  obtain rfl : k = 0 := by simpa [hp₁.length] using p₁.nil_of_bot.length_eq_zero
+  have at0 := IsVertexTransitive.bot V
+  rw [← isArcTransitive_zero_iff] at at0
+  exact at0 _ _ hp₁ hp₂
+
+variable (V) in
+lemma IsArcTransitive.top_two : (⊤ : SimpleGraph V).IsArcTransitive 2 := by
+  intro u₁ v₁ u₂ v₂ p₁ p₂ hp₁ hp₂
+  rw [Walk.isArc_two_iff] at hp₁ hp₂
+  obtain ⟨n₁, o₁, sp₁⟩ := hp₁
+  obtain ⟨n₂, o₂, sp₂⟩ := hp₂
+  simp only [sp₁, sp₂, List.map_cons, List.map_nil, List.cons.injEq, and_true]
+  obtain ⟨f, fu, fv⟩ : ∃ f : ⊤ ≃g ⊤, f u₁ = u₂ ∧ f v₁ = v₂ := by
+    have := (IsSymmetric.top V).exists_iso ⟨⟨u₁, v₁⟩, by simp [n₁]⟩ ⟨⟨u₂, v₂⟩, by simp [n₂]⟩
+    simpa
+  classical refine ⟨⟨f.toEquiv.trans (Equiv.swap (f o₁) o₂), by simp⟩, ?_⟩
+  have n₁' : u₁ ≠ o₁ ∧ o₁ ≠ v₁ := by grind [p₁.isChain_adj_support]
+  have n₂' : u₂ ≠ o₂ ∧ o₂ ≠ v₂ := by grind [p₂.isChain_adj_support]
+  simp only [RelIso.coe_fn_mk, Equiv.trans_apply, RelIso.coe_fn_toEquiv]
+  grind [f.eq_iff_eq]
+
+lemma IsArcTransitive.not_top_three (cV : 4 ≤ ENat.card V) :
+    ¬(⊤ : SimpleGraph V).IsArcTransitive 3 := fun con ↦ by
+  rw [← Set.encard_univ] at cV
+  obtain ⟨s, -, hs⟩ := Set.exists_subset_encard_eq cV
+  rw [Set.encard_eq_four] at hs
+  obtain ⟨a, b, c, d, nab, nac, nad, nbc, nbd, ncd, rfl⟩ := hs
+  let p₁ : (⊤ : SimpleGraph V).Walk a a := .ofSupport [a, b, c, a] (by simp) (by grind [top_adj])
+  let p₂ : (⊤ : SimpleGraph V).Walk a d := .ofSupport [a, b, c, d] (by simp) (by grind [top_adj])
+  have hp₁ : p₁.IsArc 3 := ⟨by simp [p₁], by
+    suffices ((a = b → b ≠ c) ∧ a ≠ c) ∧ (b = c → c ≠ a) ∧ b ≠ a by simpa [p₁]
+    tauto⟩
+  have hp₂ : p₂.IsArc 3 := ⟨by simp [p₂], by
+    suffices ((a = b → b ≠ c) ∧ a ≠ c) ∧ (b = c → c ≠ d) ∧ b ≠ d by simpa [p₂]
+    tauto⟩
+  obtain ⟨f, fa, -, -, fd⟩ : ∃ f : ⊤ ≃g ⊤, f a = a ∧ f b = b ∧ f c = c ∧ f a = d := by
+    simpa [p₁, p₂] using con _ _ hp₁ hp₂
+  exact nad (fa ▸ fd)
 
 end SimpleGraph
