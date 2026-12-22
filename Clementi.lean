@@ -10,6 +10,7 @@ import Clementi.Graph.Specific.Petersen
 import Clementi.Graph.Transitive.Arc
 import Clementi.Graph.Transitive.Bouwer
 import Clementi.Graph.Transitive.BouwerHoltHom
+import Clementi.Graph.Transitive.Cycle
 import Clementi.Graph.Transitive.Defs
 import Clementi.Graph.Transitive.Folkman
 import Clementi.Graph.Transitive.Holt
