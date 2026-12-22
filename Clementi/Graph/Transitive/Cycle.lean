@@ -16,8 +16,6 @@ namespace SimpleGraph
 
 variable {n k : ℕ}
 
-section CycleArc
-
 open Walk in
 lemma isChain_support_of_isArc_cycleGraph
     {u v : Fin (n + 2)} {p : (cycleGraph _).Walk u v} (hp : p.edges.IsChain (· ≠ ·)) :
@@ -38,17 +36,14 @@ lemma isChain_support_of_isArc_cycleGraph
       simp only [List.isChain_cons, hq, Option.mem_some, forall_eq'] at ch
       grind [cycleGraph_adj]
 
-variable {u v : Fin (n + 2)} {p : (cycleGraph _).Walk u v}
-
-lemma support_eq_of_isArc_cycleGraph (hp : p.IsArc k) :
+lemma support_eq_of_isArc_cycleGraph
+    {u v : Fin (n + 2)} {p : (cycleGraph _).Walk u v} (hp : p.IsArc k) :
     (p.support = (List.range (k + 1)).map fun i ↦ u + .ofNat _ i) ∨
     p.support = (List.range (k + 1)).map fun i ↦ u - .ofNat _ i := by
   let := Fin.instAddMonoidWithOne (n + 2)
   apply (isChain_support_of_isArc_cycleGraph hp.isChain_ne).imp <;>
   exact fun cp ↦ List.ext_getElem (by simp [hp.length]) fun i hi hj ↦ by
     simp [sub_eq_add_neg, ← cp.iterate_eq_of_apply_eq i hi]
-
-end CycleArc
 
 /-- Rotate a cycle graph by {name}`r`. -/
 def cycleRotate (r : Fin n) : cycleGraph n ≃g cycleGraph n where
