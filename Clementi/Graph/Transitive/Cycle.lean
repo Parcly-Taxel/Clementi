@@ -116,7 +116,7 @@ theorem IsArcTransitive.le_egirth
     lia [this (arct.anti nt (min_le_left k c.length))]
   have hp₁ := cc.isTrail.isArc.take k
   rw [min_eq_left lk] at hp₁
-  obtain ⟨w, nw, adj, hp₂⟩ := le_egirth_aux cc hk lk hd
+  obtain ⟨w, nw, aw, hp₂⟩ := le_egirth_aux cc hk lk hd
   obtain ⟨f, hf⟩ := arct.exists_iso _ _ hp₁ hp₂
   obtain ⟨fv, fi, fk⟩ :
       f v = v ∧ f (c.getVert (k - 1)) = c.getVert (k - 1) ∧ f (c.getVert k) = w := by
