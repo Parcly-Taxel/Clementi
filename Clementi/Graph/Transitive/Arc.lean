@@ -99,6 +99,10 @@ lemma IsArc.exists_adj_concat (hp : p.IsArc k) (nt : (G.neighborSet v).Nontrivia
   by_contra! con
   grind [con _ mw₁, con _ mw₂, IsArc.concat]
 
+lemma IsTrail.isArc (hp : p.IsTrail) : p.IsArc p.length where
+  length := rfl
+  isChain_ne := hp.edges_nodup.isChain
+
 end Walk
 
 /-- A graph is `k`-arc-transitive if every two `k`-arcs are related by an automorphism. -/

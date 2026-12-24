@@ -6,9 +6,13 @@ Authors: Jeremy Tan
 module
 
 public import Clementi.Graph.Transitive.Arc
-public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
+public import Mathlib.Combinatorics.SimpleGraph.Girth
 
-/-! # Transitivity of cycles -/
+/-!
+# Transitivity of cycles and the girth bound
+
+The latter theorem $`2k-2 ≤ g` is taken from [Tau Ceti](https://github.com/TauCetiProject/TauCeti/blob/a6aa384582d87000366d08332f0d2562829cbe9d/TauCeti/Combinatorics/SimpleGraph/SArc.lean#L392-L403).
+-/
 
 public section
 
@@ -76,5 +80,59 @@ theorem isArcTransitive_cycleGraph : (cycleGraph n).IsArcTransitive k := by
     · exact ⟨cycleReflect (u₁ + u₂), by simp [*, cycleReflect]⟩
     · exact ⟨cycleReflect (u₁ + u₂), by simp [*, cycleReflect]⟩
     · exact ⟨cycleRotate (u₂ - u₁), by simp [*, cycleRotate]⟩
+
+variable {V : Type*} {G : SimpleGraph V}
+
+private lemma IsArcTransitive.le_egirth_aux {v : V} {c : G.Walk v v} (cc : c.IsCycle)
+    (hk : 3 ≤ k) (lk : k ≤ c.length) (hd : ∀ v, 3 ≤ (G.neighborSet v).encard) :
+    ∃ w ≠ c.getVert k, ∃ (adj : G.Adj (c.getVert (k - 1)) w),
+      ((c.take (k - 1)).concat adj).IsArc k := by
+  replace hd : 2 ≤ (G.neighborSet (c.getVert (k - 1)) \ {c.getVert k}).encard := by
+    have : k - 1 < c.length := by lia
+    rw [Set.encard_sdiff_singleton_of_mem (by grind [mem_neighborSet, c.adj_getVert_succ this])]
+    exact ENat.le_sub_of_add_le_left (by simp) (hd _)
+  rw [← one_add_one_eq_two, ENat.add_one_le_iff (by simp), Set.one_lt_encard_iff_nontrivial] at hd
+  obtain ⟨w₁, ⟨a₁ : G.Adj .., n₁⟩, w₂, ⟨a₂ : G.Adj .., n₂⟩, hn⟩ := hd
+  grind [(cc.isTrail.isArc.take _).concat a₁, (cc.isTrail.isArc.take _).concat a₂]
+
+open Walk List in
+theorem IsArcTransitive.le_egirth
+    (arct : G.IsArcTransitive k) (hd : ∀ v, 3 ≤ (G.neighborSet v).encard) :
+    ↑(2 * k - 2) ≤ G.egirth := by
+  obtain _ | hk := lt_or_ge k 3
+  · exact G.three_le_egirth.trans' (mod_cast (by lia))
+  have k11 : k - 1 + 1 = k := by lia
+  by_cases cyc : G.IsAcyclic
+  · rw [← egirth_eq_top] at cyc
+    simp [cyc]
+  rw [← exists_egirth_eq_length] at cyc
+  obtain ⟨v, c, cc, eg⟩ := cyc
+  rw [eg, ENat.natCast_le_natCast]
+  have lc := cc.three_le_length
+  wlog lk : k ≤ c.length generalizing k
+  · have nt v : (G.neighborSet v).Nontrivial := by
+      rw [← Set.one_lt_encard_iff_nontrivial]
+      exact (hd v).trans_lt' (by simp)
+    lia [this (arct.anti nt (min_le_left k c.length))]
+  have hp₁ := cc.isTrail.isArc.take k
+  rw [min_eq_left lk] at hp₁
+  obtain ⟨w, nw, aw, hp₂⟩ := le_egirth_aux cc hk lk hd
+  obtain ⟨f, hf⟩ := arct.exists_iso _ _ hp₁ hp₂
+  obtain ⟨fv, fi, fk⟩ :
+      f v = v ∧ f (c.getVert (k - 1)) = c.getVert (k - 1) ∧ f (c.getVert k) = w := by
+    have adj : G.Adj (c.getVert (k - 1)) (c.getVert k) := by
+      simpa [k11] using c.adj_getVert_succ (i := k - 1) (by lia)
+    have key : c.take k = (c.take (k - 1)).concat adj := by
+      apply ext_support
+      simp [support_take, take_add_one, k11, c.getVert_eq_support_getElem? lk]
+    simp only [key, support_concat, List.map_append, map_singleton, append_singleton_inj] at hf
+    exact ⟨by simpa [head?_eq_some_head] using congr($(hf.1).head?),
+      by simpa [getLast?_eq_some_getLast] using congr($(hf.1).getLast?), hf.2⟩
+  have p₁ : (c.drop (k - 1)).IsPath := cc.isPath_drop (by lia)
+  have p₂ : (((c.drop (k - 1)).map f.toHom).copy fi fv).IsPath := by simpa using p₁.map f.injective
+  obtain ⟨z, -, -, d, cd, ld⟩ := p₁.exists_isCycle_length_le_add_of_ne p₂ fun con ↦
+    nw (by simpa [k11, fk] using congr(($con).getVert 1).symm)
+  simp only [length_copy, Walk.length_map, Walk.drop_length] at ld
+  grind [cd.egirth_le_length, ENat.natCast_le_natCast]
 
 end SimpleGraph
