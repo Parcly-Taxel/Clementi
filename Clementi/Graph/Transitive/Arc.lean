@@ -40,7 +40,7 @@ lemma IsArc.congr (hp : p.IsArc k) (f : G ≃g H) : (p.map f.toHom).IsArc k wher
     rw [edges_map]
     refine List.isChain_map_of_isChain _ (fun e₁ e₂ hn ↦ ?_) hp.isChain_ne
     contrapose hn
-    simpa [Sym2.map_map] using congr(($hn).map f.symm)
+    simpa [Sym2.map_map] using congr($(hn).map f.symm)
 
 @[simp, grind =] lemma isArc_zero_iff_nil : p.IsArc 0 ↔ p.Nil := by
   grind [isArc_def, ← edges_eq_nil]
@@ -119,7 +119,7 @@ alias ⟨IsArcTransitive.exists_iso, _⟩ := isArcTransitive_iff
 protected lemma IsArcTransitive.congr (arct : G.IsArcTransitive k) (f : G ≃g H) :
     H.IsArcTransitive k := fun {u₁ v₁ u₂ v₂} p₁ p₂ hp₁ hp₂ ↦ by
   obtain ⟨g, hg⟩ := arct _ _ (hp₁.congr f.symm) (hp₂.congr f.symm)
-  exact ⟨(f.symm.trans g).trans f, by simpa using congr(($hg).map f)⟩
+  exact ⟨(f.symm.trans g).trans f, by simpa using congr($(hg).map f)⟩
 
 @[simp] lemma isArcTransitive_zero_iff : G.IsArcTransitive 0 ↔ G.IsVertexTransitive := by
   rw [isVertexTransitive_iff]

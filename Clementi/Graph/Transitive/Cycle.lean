@@ -116,7 +116,7 @@ theorem IsArcTransitive.le_egirth
     lia [this (arct.anti nt (min_le_left k c.length))]
   have hp₁ := cc.isTrail.isArc.take k
   rw [min_eq_left lk] at hp₁
-  obtain ⟨w, nw, aw, hp₂⟩ := le_egirth_aux cc hk lk hd
+  obtain ⟨w, nw, adj, hp₂⟩ := le_egirth_aux cc hk lk hd
   obtain ⟨f, hf⟩ := arct.exists_iso _ _ hp₁ hp₂
   obtain ⟨fv, fi, fk⟩ :
       f v = v ∧ f (c.getVert (k - 1)) = c.getVert (k - 1) ∧ f (c.getVert k) = w := by
@@ -131,7 +131,7 @@ theorem IsArcTransitive.le_egirth
   have p₁ : (c.drop (k - 1)).IsPath := cc.isPath_drop (by lia)
   have p₂ : (((c.drop (k - 1)).map f.toHom).copy fi fv).IsPath := by simpa using p₁.map f.injective
   obtain ⟨z, -, -, d, cd, ld⟩ := p₁.exists_isCycle_length_le_add_of_ne p₂ fun con ↦
-    nw (by simpa [k11, fk] using congr(($con).getVert 1).symm)
+    nw (by simpa [k11, fk] using congr($(con).getVert 1).symm)
   simp only [length_copy, Walk.length_map, Walk.drop_length] at ld
   grind [cd.egirth_le_length, ENat.natCast_le_natCast]
 
