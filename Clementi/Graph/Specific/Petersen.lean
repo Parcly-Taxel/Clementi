@@ -6,6 +6,7 @@ Authors: Jeremy Tan
 module
 
 public import Clementi.Graph.Specific.I
+public import Clementi.Graph.Transitive.Arc
 public import Mathlib.Combinatorics.SimpleGraph.Girth
 public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
 public import Mathlib.Combinatorics.SimpleGraph.LineGraph
@@ -153,5 +154,33 @@ theorem chromaticNumber_lineGraph_petersenGraph : petersenGraph.lineGraph.chroma
 theorem not_isHamiltonian_petersenGraph : ¬petersenGraph.IsHamiltonian := fun con ↦
   not_colorable_three_lineGraph_petersenGraph
     (class_1_of_cubic_of_isHamiltonian isSRGWith_petersenGraph.regular con)
+
+/-- A generating set of five involutive automorphisms for the Petersen graph. -/
+def petersenSwap (i : Fin 5) : petersenGraph ≃g petersenGraph where
+  toEquiv := Equiv.swap (1, i + 1) (0, i + 2) |>.trans
+            (Equiv.swap (1, i - 1) (0, i - 2)) |>.trans
+            (Equiv.swap (1, i + 2) (1, i - 2))
+  map_rel_iff' := by decide +revert
+
+@[simp] lemma petersenSwap_apply {i : Fin 5} {v : Fin 2 × Fin 5} :
+    petersenSwap i v =
+    (Equiv.swap (1, i + 1) (0, i + 2) |>.trans
+    (Equiv.swap (1, i - 1) (0, i - 2)) |>.trans
+    (Equiv.swap (1, i + 2) (1, i - 2))) v := (rfl)
+
+theorem isVertexTransitive_petersenGraph : petersenGraph.IsVertexTransitive :=
+  isVertexTransitive_iGraph_of_unit_neg _ ⟨2, 3, by simp, by simp⟩ (by decide) (by decide)
+
+theorem isSymmetric_petersenGraph : petersenGraph.IsSymmetric := by
+  apply isVertexTransitive_petersenGraph.isSymmetric_of_exists_iso_apply (0, 0) (1, 0)
+  intro (a, x) adj
+  obtain ⟨rfl, rfl⟩ | ⟨rfl, rfl | rfl⟩ :
+      a = 1 ∧ x = 0 ∨ a = 0 ∧ (x = 1 ∨ x = 4) := by decide +revert
+  · exact ⟨Iso.refl, by simp⟩
+  · exact ⟨petersenSwap 4, by decide⟩
+  · exact ⟨petersenSwap 1, by decide⟩
+
+theorem isArcTransitive_petersenGraph : petersenGraph.IsArcTransitive 3 := by
+  sorry
 
 end SimpleGraph

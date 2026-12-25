@@ -5,9 +5,8 @@ Authors: Jeremy Tan
 -/
 module
 
-public import Mathlib.Data.Fin.Basic
+public import Mathlib.Data.ZMod.Defs
 
-import Mathlib.Algebra.Group.Fin.Basic
 import Mathlib.Algebra.Ring.Nat
 import Mathlib.Tactic.ApplyFun
 
@@ -78,5 +77,10 @@ lemma not_succ_modEq_self_of_even [NeZero n] (ev : n % 2 = 0) (i : Fin n) :
     (i + 1).val % 2 ≠ i.val % 2 := by
   rw [Fin.val_add_eq_ite, Fin.val_one', Nat.mod_eq_of_lt (show 1 < n by lia [‹NeZero n›.ne])]
   split_ifs <;> lia
+
+lemma val_mul_ne_zero {x : Fin n} (_ : NeZero n := x.neZero) {r : (Fin n)ˣ} (nx : x ≠ 0) :
+    r.val * x ≠ 0 := by
+  contrapose nx
+  simpa using congr(r.inv * $nx)
 
 end Fin
