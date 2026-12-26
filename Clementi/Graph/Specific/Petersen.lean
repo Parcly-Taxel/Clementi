@@ -181,6 +181,34 @@ theorem isSymmetric_petersenGraph : petersenGraph.IsSymmetric := by
   · exact ⟨petersenSwap 1, by decide⟩
 
 theorem isArcTransitive_petersenGraph : petersenGraph.IsArcTransitive 3 := by
-  sorry
+  let p₀ : petersenGraph.Walk (0, 1) (0, 4) :=
+    .ofSupport [(0, 1), (0, 2), (0, 3), (0, 4)] (by simp) (by simp)
+  apply IsArcTransitive.of_exists_iso_map p₀
+  suffices ∀ {u v}, u = (0, 1) ∨ u = (1, 2) → v = (0, 4) ∨ v = (1, 3) →
+      ∃ f : petersenGraph ≃g petersenGraph,
+      f (0, 1) = u ∧ f (0, 2) = (0, 2) ∧ f (0, 3) = (0, 3) ∧ f (0, 4) = v by
+    intro u v p hp
+    rw [Walk.isArc_three_iff] at hp
+    obtain ⟨o₁, n₁, o₂, n₂, sp⟩ := hp
+    obtain ⟨au, am, av⟩ := by simpa [sp] using p.isChain_adj_support
+    obtain ⟨g, hg⟩ := isSymmetric_petersenGraph.exists_iso ⟨((0, 2), (0, 3)), by simp⟩ ⟨⟨_, _⟩, am⟩
+    simp only [Hom.mapDart_eq_iff, RelHom.coeFn_mk, RelIso.coe_fn_toEquiv] at hg
+    have eu : g.symm u = (0, 1) ∨ g.symm u = (1, 2) := by
+      rw [← g.symm.map_adj_iff, ← hg.1, RelIso.symm_apply_apply] at au
+      rw [← g.symm.eq_iff_eq.ne, ← hg.2, RelIso.symm_apply_apply] at n₂
+      generalize g.symm u = u' at au n₂
+      decide +revert
+    have ev : g.symm v = (0, 4) ∨ g.symm v = (1, 3) := by
+      rw [← g.symm.map_adj_iff, ← hg.2, RelIso.symm_apply_apply] at av
+      rw [← g.symm.eq_iff_eq.ne, ← hg.1, RelIso.symm_apply_apply] at n₁
+      generalize g.symm v = v' at av n₁
+      decide +revert
+    obtain ⟨f, f1, f2, f3, f4⟩ := this eu ev
+    exact ⟨f.trans g, by simp [p₀, sp, f1, f2, f3, f4, hg]⟩
+  rintro _ _ (rfl | rfl) (rfl | rfl)
+  · exact ⟨Iso.refl, by simp⟩
+  · exact ⟨petersenSwap 2, by decide⟩
+  · exact ⟨petersenSwap 3, by decide⟩
+  · exact ⟨(petersenSwap 2).trans (petersenSwap 3), by decide⟩
 
 end SimpleGraph

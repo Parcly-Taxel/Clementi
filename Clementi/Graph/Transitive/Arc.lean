@@ -64,6 +64,18 @@ lemma isArc_two_iff : p.IsArc 2 ↔ u ≠ v ∧ ∃ o, p.support = [u, o, v] := 
   · grind [length_support]
   · grind [edges_eq_zipWith_support, List.zipWith_cons_cons, List.zipWith_nil_right]
 
+lemma isArc_three_iff : p.IsArc 3 ↔ ∃ o₁ ≠ v, ∃ o₂ ≠ u, p.support = [u, o₁, o₂, v] := by
+  refine ⟨fun h ↦ ?_, fun h ↦ ⟨?_, ?_⟩⟩
+  · have : p.support.length = 4 := by simpa using h.length
+    rw [List.length_eq_four] at this
+    obtain ⟨a, o₁, o₂, d, sp⟩ := this
+    obtain rfl : u = a := by grind [p.head_support]
+    obtain rfl : v = d := by grind [p.getLast_support]
+    have ed : p.edges = [s(u, o₁), s(o₁, o₂), s(o₂, v)] := by simp [edges_eq_zipWith_support, sp]
+    grind [h.isChain_ne]
+  · grind [length_support]
+  · grind [edges_eq_zipWith_support, List.zipWith_cons_cons, List.zipWith_nil_right]
+
 lemma IsArc.take (hp : p.IsArc k) (i : ℕ) : (p.take i).IsArc (min i k) where
   length := by simp [hp.length]
   isChain_ne := by simpa [edges_take] using hp.isChain_ne.take i
@@ -196,5 +208,12 @@ lemma IsArcTransitive.not_top_three (cV : 4 ≤ ENat.card V) :
   obtain ⟨f, fa, -, -, fd⟩ : ∃ f : ⊤ ≃g ⊤, f a = a ∧ f b = b ∧ f c = c ∧ f a = d := by
     simpa [p₁, p₂] using con _ _ hp₁ hp₂
   exact nad (fa ▸ fd)
+
+theorem IsArcTransitive.of_exists_iso_map {u v : V} (p₀ : G.Walk u v)
+    (h : ∀ {u' v'}, ∀ p : G.Walk u' v', p.IsArc k → ∃ f : G ≃g G, p₀.support.map f = p.support) :
+    G.IsArcTransitive k := fun p₁ p₂ hp₁ hp₂ ↦ by
+  obtain ⟨f, f0⟩ := h _ hp₁
+  obtain ⟨g, g0⟩ := h _ hp₂
+  exact ⟨f.symm.trans g, by simp [← f0, Function.comp_assoc, g0]⟩
 
 end SimpleGraph
