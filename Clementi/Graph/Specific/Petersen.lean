@@ -27,7 +27,7 @@ abbrev petersenGraph : SimpleGraph (Fin 2 × Fin 5) := iGraph 1 2
 
 theorem isSRGWith_petersenGraph : petersenGraph.IsSRGWith 10 3 0 1 where
   card := by simp
-  regular := isRegularOfDegree_iGraph _ (by lia) (by lia)
+  regular := isRegularOfDegree_iGraph (by lia) (by lia)
   of_adj := by decide
   of_not_adj := by unfold Pairwise; decide
 
@@ -169,7 +169,7 @@ def petersenSwap (i : Fin 5) : petersenGraph ≃g petersenGraph where
     (Equiv.swap (1, i + 2) (1, i - 2))) v := (rfl)
 
 theorem isVertexTransitive_petersenGraph : petersenGraph.IsVertexTransitive :=
-  isVertexTransitive_iGraph_of_unit_neg _ ⟨2, 3, by simp, by simp⟩ (by decide) (by decide)
+  isVertexTransitive_iGraph_of_unit_neg ⟨2, 3, by simp, by simp⟩ (by decide) (by decide)
 
 theorem isSymmetric_petersenGraph : petersenGraph.IsSymmetric := by
   apply isVertexTransitive_petersenGraph.isSymmetric_of_exists_iso_apply (0, 0) (1, 0)
