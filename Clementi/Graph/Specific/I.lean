@@ -153,8 +153,8 @@ abbrev dodecahedronGraph : SimpleGraph (Fin 2 × Fin 10) := iGraph 1 2
 /-- The Desargues graph (Levi graph of the eponymous configuration). -/
 abbrev desarguesGraph : SimpleGraph (Fin 2 × Fin 10) := iGraph 1 3
 
-/-- The Nauru graph (the only cubic symmetric graph on 24 vertices). -/
-abbrev nauruGraph : SimpleGraph (Fin 2 × Fin 12) := iGraph 1 5
+/-- The Naoero graph (the only cubic symmetric graph on 24 vertices). -/
+abbrev naoeroGraph : SimpleGraph (Fin 2 × Fin 12) := iGraph 1 5
 
 /-- The only cubic symmetric graph on 48 vertices. -/
 abbrev cubeSym48 : SimpleGraph (Fin 2 × Fin 24) := iGraph 1 5
