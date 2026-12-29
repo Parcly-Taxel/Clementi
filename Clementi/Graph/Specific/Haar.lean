@@ -75,13 +75,13 @@ theorem isRegularOfDegree_haarGraph [DecidableEq X] : (haarGraph s).IsRegularOfD
 abbrev heawoodGraph : SimpleGraph (Fin 2 × Fin 7) := haarGraph {0, 1, 3}
 
 /-- The Pappus graph (Levi graph of the eponymous configuration). -/
-abbrev pappusGraph : SimpleGraph (Fin 2 × Fin 3 × Fin 3) := haarGraph {(0, 0), (1, 0), (0, 1)}
+abbrev pappusGraph : SimpleGraph (Fin 2 × Fin 3 × Fin 3) := haarGraph {(0, 0), (0, 1), (1, 0)}
 
 /-- The only cubic symmetric graph on 26 vertices. -/
 abbrev cubeSym26 : SimpleGraph (Fin 2 × Fin 13) := haarGraph {0, 1, 4}
 
 /-- The Dyck graph (the only cubic symmetric graph on 32 vertices). -/
-abbrev dyckGraph : SimpleGraph (Fin 2 × Fin 4 × Fin 4) := haarGraph {(0, 0), (1, 0), (0, 1)}
+abbrev dyckGraph : SimpleGraph (Fin 2 × Fin 4 × Fin 4) := haarGraph {(0, 0), (0, 1), (1, 0)}
 
 /-- The only cubic symmetric graph on 38 vertices. -/
 abbrev cubeSym38 : SimpleGraph (Fin 2 × Fin 19) := haarGraph {0, 1, 8}
@@ -91,5 +91,14 @@ abbrev cubeSym42 : SimpleGraph (Fin 2 × Fin 21) := haarGraph {0, 1, 5}
 
 /-- The only cubic symmetric graph on 54 vertices. -/
 abbrev cubeSym54 : SimpleGraph (Fin 2 × Fin 3 × Fin 9) := haarGraph {(0, 0), (0, 1), (1, 2)}
+
+/-- F56A in the Foster census (1-arc-transitive). -/
+abbrev cubeSym56A : SimpleGraph (Fin 2 × Fin 2 × Fin 14) := haarGraph {(0, 0), (0, 1), (1, 3)}
+
+/-- F98A in the Foster census (2-arc-transitive). -/
+abbrev cubeSym98A : SimpleGraph (Fin 2 × Fin 7 × Fin 7) := haarGraph {(0, 0), (0, 1), (1, 0)}
+
+/-- F98B in the Foster census (1-arc-transitive). -/
+abbrev cubeSym98B : SimpleGraph (Fin 2 × Fin 49) := haarGraph {0, 1, 19}
 
 end SimpleGraph
