@@ -125,7 +125,7 @@ lemma isSteiner_skolemSTS1_aux {i j : Fin 3} {x y : Fin (n + n)} (h : (i, x) ≠
   exact ⟨.inr (.inr (i, _, _)), by simpa using l, by simp [skolemAverage_comm]⟩
 
 theorem isSteiner_skolemSTS1 : (skolemSTS1 n).IsSteiner 2 3 (6 * n + 1) := by
-  apply IsSteiner.of_blockSet_ncard (by lia) (by simp; lia)
+  apply IsSteiner.of_blockSet_ncard (by lia) (by simp [Nat.card_eq_fintype_card]; lia)
   · constructor; intro _ m
     obtain ⟨x, rfl⟩ | ⟨_, ⟨⟨i, x⟩, rfl⟩, rfl⟩ | ⟨_, ⟨⟨i, x, y⟩, h : x < y, rfl⟩, rfl⟩ := m
     · rw [block_skolemSTS1, Set.ncard_range_of_injective, Nat.card_fin]
