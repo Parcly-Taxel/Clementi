@@ -5,7 +5,7 @@ Authors: Jeremy Tan
 -/
 module
 
-public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+public import Clementi.Graph.Transitive.Defs
 
 /-!
 # Haar graphs
@@ -19,7 +19,7 @@ public section
 
 namespace SimpleGraph
 
-variable {X : Type*} [AddGroup X] {s : Finset X} {x y : X}
+variable {X : Type*} [AddCommGroup X] {s : Finset X} {x y : X}
 
 variable (s) in
 /-- The Haar graph `H(s)` where `s : Finset X`, consisting of two sets of `|X|` vertices each.
@@ -47,16 +47,16 @@ lemma isBipartiteWith_haarGraph : (haarGraph s).IsBipartiteWith {v | v.1 = 0} {v
     obtain ⟨a, _⟩ := v; obtain ⟨b, _⟩ := w
     fin_cases a <;> fin_cases b <;> simp_all
 
-lemma neighborSet_haarGraph_0 : (haarGraph s).neighborSet (0, x) = {(1, k + x) | k ∈ s} := by
+lemma neighborSet_haarGraph_0 : (haarGraph s).neighborSet (0, x) = {(1, x + k) | k ∈ s} := by
   ext ⟨b, y⟩
-  fin_cases b <;> simp [← eq_sub_iff_add_eq]
+  fin_cases b <;> simp [← eq_sub_iff_add_eq']
 
-lemma neighborSet_haarGraph_1 : (haarGraph s).neighborSet (1, y) = {(0, -k + y) | k ∈ s} := by
+lemma neighborSet_haarGraph_1 : (haarGraph s).neighborSet (1, y) = {(0, y - k) | k ∈ s} := by
   ext ⟨a, x⟩
-  fin_cases a <;> simp [neg_add_eq_iff_eq_add, ← sub_eq_iff_eq_add]
+  fin_cases a <;> simp [sub_eq_iff_comm]
 
 instance [DecidableEq X] : (haarGraph s).LocallyFinite := fun v ↦
-  Fintype.subtype (s.image fun k ↦ (v.1 + 1, (match v.1 with | 0 => k | 1 => -k) + v.2)) fun w ↦ by
+  .subtype (s.image fun k ↦ (v.1 + 1, match v.1 with | 0 => v.2 + k | 1 => v.2 - k)) fun w ↦ by
     obtain ⟨a, x⟩ := v; obtain ⟨b, y⟩ := w
     fin_cases a <;> fin_cases b <;> simp [neighborSet_haarGraph_0, neighborSet_haarGraph_1]
 
@@ -65,14 +65,35 @@ theorem isRegularOfDegree_haarGraph [DecidableEq X] : (haarGraph s).IsRegularOfD
   intro (a, x)
   rw [← card_neighborFinset_eq_degree, neighborFinset_def]
   fin_cases a
-  all_goals
-    simp only [Set.toFinset_card, Fintype.card_ofFinset]
-    refine card_image_of_injective _ ((Prod.mk_right_injective _).comp ?_)
-  · exact add_left_injective x
-  · exact (add_left_injective x).comp neg_injective
+  all_goals simp only [Set.toFinset_card, Fintype.card_ofFinset]
+  · exact card_image_of_injective _ ((Prod.mk_right_injective _).comp (add_right_injective x))
+  · exact card_image_of_injective _ ((Prod.mk_right_injective _).comp sub_right_injective)
 
-/-- The Heawood graph (Levi graph of the Fano plane). -/
-abbrev heawoodGraph : SimpleGraph (Fin 2 × Fin 7) := haarGraph {0, 1, 3}
+/-- The Haar graph automorphism adding `t` to every vertex. -/
+def haarAdd (t : X) : haarGraph s ≃g haarGraph s where
+  toFun | (a, x) => (a, x + t)
+  invFun | (a, x) => (a, x - t)
+  left_inv _ := by simp
+  right_inv _ := by simp
+  map_rel_iff' := by intro (a, _) (b, _); fin_cases a <;> fin_cases b <;> simp
+
+@[simp] lemma haarAdd_apply {t : X} {v : Fin 2 × X} : haarAdd (s := s) t v = (v.1, v.2 + t) := (rfl)
+
+/-- The Haar graph involution swapping `(0, 0)` and `(1, 0)`. -/
+def haarNeg : haarGraph s ≃g haarGraph s where
+  toFun | (a, x) => (a.rev, -x)
+  invFun | (a, x) => (a.rev, -x)
+  left_inv _ := by simp
+  right_inv _ := by simp
+  map_rel_iff' := by intro (a, _) (b, _); fin_cases a <;> fin_cases b <;> simp [← sub_eq_neg_add]
+
+@[simp] lemma haarNeg_apply {v : Fin 2 × X} : haarNeg (s := s) v = (v.1.rev, -v.2) := (rfl)
+
+theorem isVertexTransitive_haarGraph : (haarGraph s).IsVertexTransitive :=
+  .of_exists_iso_apply (0, 0) fun (a, x) ↦ by
+    fin_cases a
+    · exact ⟨haarAdd x, by simp⟩
+    · exact ⟨haarNeg.trans (haarAdd x), by simp⟩
 
 /-- The Pappus graph (Levi graph of the eponymous configuration). -/
 abbrev pappusGraph : SimpleGraph (Fin 2 × Fin 3 × Fin 3) := haarGraph {(0, 0), (0, 1), (1, 0)}

@@ -82,14 +82,14 @@ def iGraphNegRight : iGraph j k ≃g iGraph j (-k) where
 
 /-- Swap the rings of an I-graph. -/
 def iGraphRingSwap : iGraph j k ≃g iGraph k j where
-  toFun | (a, x) => (a + 1, x)
-  invFun | (a, x) => (a + 1, x)
+  toFun | (a, x) => (a.rev, x)
+  invFun | (a, x) => (a.rev, x)
   left_inv := by grind
   right_inv := by grind
   map_rel_iff' := by intro (a, _) (b, _); fin_cases a <;> fin_cases b <;> simp [eq_comm]
 
 @[simp] lemma iGraphRingSwap_apply {v : Fin 2 × Fin n} :
-    (@iGraphRingSwap _ j k) v = (v.1 + 1, v.2) := (rfl)
+    (@iGraphRingSwap _ j k) v = (v.1.rev, v.2) := (rfl)
 
 /-- Rotate an I-graph by `r`. -/
 def iGraphRotate (r : Fin n) : iGraph j k ≃g iGraph j k where

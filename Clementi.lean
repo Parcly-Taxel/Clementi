@@ -4,7 +4,9 @@ import Clementi.Design.Defs
 import Clementi.Design.SteinerTriple
 import Clementi.Graph.Colouring.CubicHamiltonian
 import Clementi.Graph.Colouring.Propagation
+import Clementi.Graph.Girth.Lemmas
 import Clementi.Graph.Specific.Haar
+import Clementi.Graph.Specific.Heawood
 import Clementi.Graph.Specific.HoffmanSingleton
 import Clementi.Graph.Specific.I
 import Clementi.Graph.Specific.Petersen
